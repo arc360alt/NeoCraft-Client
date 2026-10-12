@@ -1,0 +1,20 @@
+{
+  "slider_value_change": {
+    "subtitle": "sirius_ui.subtitle.slider_value_change",
+    "sounds": [
+      {
+        "name": "sirius_ui:slider_value_change",
+        "volume": 0.3
+      }
+    ]
+  },
+  "arrow_switch_change": {
+    "subtitle": "sirius_ui.subtitle.arrow_switch_change",
+    "sounds": [
+      {
+        "name": "sirius_ui:switch",
+        "volume": 0.3
+      }
+    ]
+  }
+}

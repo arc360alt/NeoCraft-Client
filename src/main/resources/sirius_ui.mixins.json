@@ -1,0 +1,48 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.alan.gui.client.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "AbstractContainerScreenAccessor",
+    "AbstractContainerScreenMixin",
+    "AbstractFurnaceScreenMixin",
+    "BlockOutlineMixin",
+    "CameraMixin",
+    "ChatScreenMixin",
+    "ClientLevelMixin",
+    "ClockMixin",
+    "ContainerScreenMixin",
+    "CraftingScreenMixin",
+    "CreateWorldScreenMixin",
+    "DeathScreenMixin",
+    "GenericMessageScreenMixin",
+    "HudMixin",
+    "InBedChatScreenMixin",
+    "IntegratedServerMixin",
+    "InventoryScreenMixin",
+    "JoinMultiplayerScreenAccessor",
+    "KeyMappingMixin",
+    "LevelLoadingScreenMixin",
+    "LightmapMixin",
+    "MinecraftGpuMixin",
+    "MouseHandlerMixin",
+    "PauseScreenMixin",
+    "RecipeBookComponentMixin",
+    "ScreenBackgroundMixin",
+    "ScreenCornerLogoMixin",
+    "SelectWorldScreenAccessor",
+    "SetScreenMixin",
+    "ShulkerBoxScreenMixin",
+    "SoundManagerMixin",
+    "SoundManagerPreparationsAccessor",
+    "TextureAtlasMixin",
+    "TitleScreenMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  }
+}

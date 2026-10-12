@@ -1,0 +1,114 @@
+{
+  "screen": {
+    "parent": "sirius_ui:screens/screen.json",
+    "graphicsDraw": [
+      { "comment": "Dark backdrop", "x": "0", "y": "0", "width": "screen.width", "height": "screen.height", "color": "0xDD0E1014" },
+      { "comment": "Header bar", "x": "0", "y": "0", "width": "screen.width", "height": "28", "color": "0xEE111318" },
+      { "comment": "Header divider", "x": "0", "y": "28", "width": "screen.width", "height": "1", "color": "0x18222830" },
+      { "comment": "Footer divider", "x": "0", "y": "screen.height - 32", "width": "screen.width", "height": "1", "color": "0x18222830" },
+      { "comment": "Footer bar", "x": "0", "y": "screen.height - 31", "width": "screen.width", "height": "31", "color": "0xEE111318" }
+    ],
+    "elements": [
+      {
+        "type": "button",
+        "position": { "x": "4", "y": "4" },
+        "size": { "width": "20", "height": "20" },
+        "texture": {
+          "normal": "sirius_ui:buttons/options/back",
+          "highlighted": "sirius_ui:buttons/options/back_highlighted"
+        },
+        "action": { "type": "close_screen" }
+      },
+      {
+        "type": "text",
+        "position": { "x": "screen.width / 2 - this.width / 2", "y": "10" },
+        "text_key": "multiplayer.title",
+        "color": "0xFFE0E4EA",
+        "shadow": true,
+        "scale": "1.0"
+      },
+      {
+        "type": "dynamic_list",
+        "id": "server_list",
+        "data_source": "servers",
+        "row_height": 44,
+        "gap": 4,
+        "background_color": "0x00000000",
+        "row_style": {
+          "background_color": "0x8815181E",
+          "background_color_alt": "0x8815181E",
+          "hover_background_color": "0xAA1E222A",
+          "selected_background_color": "0xCC262B35"
+        },
+        "divider": { "height": 0 },
+        "search": {
+          "x": 0,
+          "y": 0,
+          "width": -1,
+          "height": 18,
+          "hint": "gui.selectWorld.search",
+          "max_length": 32,
+          "bordered": true,
+          "text_color": "0xE0E4EA",
+          "hint_color": "0x6B7380"
+        },
+        "search_gap": 6,
+        "scrollbar": {
+          "track_color": "0x00000000",
+          "thumb_color": "0x18222830",
+          "width": 3
+        },
+        "position": { "x": "14", "y": "36" },
+        "size": { "width": "screen.width - 28", "height": "screen.height - 74" },
+        "row_template": {
+          "icon": { "x": 6, "y": 6, "w": 32, "h": 32, "placeholder_color": "0x60222830" },
+          "name": { "x": 46, "y": 8, "color": "0xFFE0E4EA" },
+          "description": { "x": 46, "y": 24, "color": "0xFF6B7380" },
+          "edit_button": { "ref": "sirius_ui:elements/buttons/world/edit.json" },
+          "join_button": { "ref": "sirius_ui:elements/buttons/world/join.json" },
+          "delete_button": { "ref": "sirius_ui:elements/buttons/world/delete.json" }
+        }
+      },
+      {
+        "type": "container",
+        "position": { "x": "14", "y": "screen.height - 27" },
+        "size": { "width": "screen.width - 28", "height": "20" },
+        "children": [
+          {
+            "ref": "sirius_ui:elements/buttons/default.json",
+            "id": "btn_add_server",
+            "position": { "x": "parent.width / 2 - 158", "y": "0" },
+            "size": { "width": "100", "height": "20" },
+            "variables": {
+              "button_label": "selectServer.add",
+              "text_color": "0xFFE0E4EA"
+            },
+            "action": { "type": "add_server" }
+          },
+          {
+            "ref": "sirius_ui:elements/buttons/default.json",
+            "id": "btn_direct_connect",
+            "position": { "x": "parent.width / 2 - 50", "y": "0" },
+            "size": { "width": "100", "height": "20" },
+            "variables": {
+              "button_label": "selectServer.direct",
+              "text_color": "0xFFE0E4EA"
+            },
+            "action": { "type": "direct_connect" }
+          },
+          {
+            "ref": "sirius_ui:elements/buttons/default.json",
+            "id": "btn_refresh_servers",
+            "position": { "x": "parent.width / 2 + 58", "y": "0" },
+            "size": { "width": "100", "height": "20" },
+            "variables": {
+              "button_label": "selectServer.refresh",
+              "text_color": "0xFF6B7380"
+            },
+            "action": { "type": "refresh_servers" }
+          }
+        ]
+      }
+    ]
+  }
+}

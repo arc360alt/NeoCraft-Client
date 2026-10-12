@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${mod_version}",
+  "name": "${mod_name}",
+  "description": "SIRIUS Ui is a beautiful UI mod for Minecraft, powered by a JSON-driven widget system.",
+  "authors": [
+    "AlanHT520"
+  ],
+  "contact": {
+    "homepage": "https://modrinth.com/mod/alan-unified-ui",
+    "sources": "https://github.com/AlanHT520/SIRIUS-Ui-Mod"
+  },
+  "license": "${mod_license}",
+  "icon": "assets/sirius_ui/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "net.alan.gui.client.MainClient"
+    ]
+  },
+  "mixins": [
+    "sirius_ui.mixins.json"
+  ],
+  "suggests": {
+    "modmenu": "*"
+  },
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "minecraft": "${minecraft_version_req}",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

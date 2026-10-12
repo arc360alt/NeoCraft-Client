@@ -1,0 +1,21 @@
+{
+  "panel": "sirius_ui:container/panel",
+  "decorations": [
+    {
+      "comment": "Recipe area",
+      "sprite": "sirius_ui:container/slot",
+      "x": 9,
+      "y": 9,
+      "width": 131,
+      "height": 150
+    },
+    {
+      "comment": "Search icon",
+      "sprite": "sirius_ui:recipe_book/search_icon",
+      "x": 12,
+      "y": 16,
+      "width": 10,
+      "height": 10
+    }
+  ]
+}

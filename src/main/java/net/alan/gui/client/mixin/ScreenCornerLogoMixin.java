@@ -1,0 +1,19 @@
+package net.alan.gui.client.mixin;
+
+import net.alan.gui.render.CornerLogo;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+/** Adds the corner logo to screens (see CornerLogo for which), drawn above their contents but below tooltips. */
+@Mixin(Screen.class)
+public abstract class ScreenCornerLogoMixin {
+    @Inject(method = "extractRenderStateWithTooltipAndSubtitles", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;extractDeferredElements(IIF)V"))
+    private void sirius$drawCornerLogo(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+        CornerLogo.render(graphics, (Screen) (Object) this);
+    }
+}

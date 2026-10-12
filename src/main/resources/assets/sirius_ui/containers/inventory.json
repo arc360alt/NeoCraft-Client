@@ -1,0 +1,23 @@
+{
+  "panel": "sirius_ui:container/panel",
+  "slot": "sirius_ui:container/slot",
+  "label_color": "0xFFB4BAC4",
+  "decorations": [
+    {
+      "comment": "Player preview box",
+      "sprite": "sirius_ui:container/slot",
+      "x": 26,
+      "y": 8,
+      "width": 49,
+      "height": 70
+    },
+    {
+      "comment": "2x2 crafting arrow",
+      "sprite": "sirius_ui:container/arrow_small",
+      "x": 135,
+      "y": 29,
+      "width": 16,
+      "height": 13
+    }
+  ]
+}

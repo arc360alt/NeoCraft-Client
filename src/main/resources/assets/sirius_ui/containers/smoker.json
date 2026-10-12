@@ -1,0 +1,28 @@
+{
+  "panel": "sirius_ui:container/panel",
+  "slot": "sirius_ui:container/slot",
+  "label_color": "0xFFB4BAC4",
+  "large_slots": [
+    2
+  ],
+  "decorations": [
+    {
+      "comment": "Unlit fuel flame",
+      "sprite": "sirius_ui:container/flame_empty",
+      "x": 56,
+      "y": 36,
+      "width": 14,
+      "height": 14
+    },
+    {
+      "comment": "Empty smelting arrow",
+      "sprite": "sirius_ui:container/arrow",
+      "x": 80,
+      "y": 35,
+      "width": 22,
+      "height": 15
+    }
+  ],
+  "lit_progress_sprite": "sirius_ui:container/lit_progress",
+  "burn_progress_sprite": "sirius_ui:container/burn_progress"
+}

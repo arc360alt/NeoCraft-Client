@@ -1,0 +1,18 @@
+{
+  "panel": "sirius_ui:container/panel",
+  "slot": "sirius_ui:container/slot",
+  "label_color": "0xFFB4BAC4",
+  "large_slots": [
+    0
+  ],
+  "decorations": [
+    {
+      "comment": "Crafting arrow",
+      "sprite": "sirius_ui:container/arrow",
+      "x": 90,
+      "y": 35,
+      "width": 22,
+      "height": 15
+    }
+  ]
+}

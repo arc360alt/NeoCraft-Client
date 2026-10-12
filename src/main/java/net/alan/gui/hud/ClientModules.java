@@ -1,0 +1,168 @@
+package net.alan.gui.hud;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import net.alan.gui.Config;
+import net.alan.gui.hud.module.*;
+import net.alan.gui.hud.screen.HudEditorScreen;
+import net.alan.gui.util.McCompat;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.io.Reader;
+import java.io.Writer;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/** Registry, persistence and HUD drawing for all client modules. */
+public final class ClientModules {
+    private static final Logger LOGGER = LoggerFactory.getLogger(ClientModules.class);
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("sirius_ui").resolve("client_modules.json");
+    private static final Map<String, HudModule> MODULES = new LinkedHashMap<>();
+
+    private ClientModules() {}
+
+    /** Every module the client offers. Add new modules here. */
+    private static void registerAll() {
+        // Readouts
+        register(new FpsModule());
+        register(new CpsModule());
+        register(new PingModule());
+        register(new CoordinatesModule());
+        register(new SpeedModule());
+        register(new TpsModule());
+        register(new SystemUsageModule());
+        register(new RealTimeModule());
+        register(new GameTimeModule());
+        register(new DayCounterModule());
+        register(new BiomeModule());
+        register(new LightLevelModule());
+        register(new ServerIpModule());
+        register(new PlayerCountModule());
+        register(new EntityCountModule());
+        register(new SessionTimeModule());
+        // Widgets
+        register(new KeystrokesModule());
+        register(new ArmorModule());
+        register(new PotionsModule());
+        register(new ArrowModule());
+        register(new ItemPickupModule());
+        register(new CompassModule());
+        register(new PackDisplayModule());
+        register(new PlayerModelModule());
+        register(new IconModule());
+        register(new ToggleModifiersModule());
+        register(new CrosshairModule());
+        register(new BlockInfoModule());
+        // Vanilla HUD elements that can be moved
+        register(new VanillaElements.Hotbar());
+        register(new VanillaElements.Scoreboard());
+        register(new VanillaElements.ActionBar());
+        register(new VanillaElements.BossBar());
+        // Features
+        register(new ZoomModule());
+        register(new FullbrightModule());
+        register(new TimeChangerModule());
+        register(new BlockOutlineModule());
+        // Singleplayer-only gameplay helpers
+        register(new VeinMinerModule());
+        register(new TreeHarvesterModule());
+    }
+
+    private static void register(HudModule module) {
+        MODULES.put(module.id(), module);
+    }
+
+    public static void init() {
+        registerAll();
+        load();
+    }
+
+    public static List<HudModule> all() {
+        return Collections.unmodifiableList(new ArrayList<>(MODULES.values()));
+    }
+
+    @SuppressWarnings("unchecked")
+    public static <T extends HudModule> T get(String id) {
+        return (T) MODULES.get(id);
+    }
+
+    /** True when the module exists and is on, and the client features are enabled at all. */
+    public static boolean active(String id) {
+        HudModule module = MODULES.get(id);
+        return module != null && module.isEnabled() && module.unavailableReason() == null && Config.ENABLE_CUSTOM_UI.get();
+    }
+
+    public static void tick() {
+        if (!Config.ENABLE_CUSTOM_UI.get()) return;
+        for (HudModule module : MODULES.values()) {
+            if (module.isEnabled()) module.tick();
+        }
+    }
+
+    /** Draws the enabled HUD modules (called after the vanilla HUD). */
+    public static void render(GuiGraphicsExtractor graphics, float delta) {
+        if (!Config.ENABLE_CUSTOM_UI.get()) return;
+        // The HUD editor draws the modules itself so they can be dragged
+        if (McCompat.getScreen() instanceof HudEditorScreen) return;
+        for (HudModule module : MODULES.values()) {
+            if (!module.isEnabled() || !module.hasHud() || module instanceof VanillaElementModule) continue;
+            drawModule(graphics, module, delta, false);
+        }
+    }
+
+    public static void drawModule(GuiGraphicsExtractor graphics, HudModule module, float delta, boolean preview) {
+        int[] b = module.bounds(graphics.guiWidth(), graphics.guiHeight());
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(b[0], b[1]);
+        graphics.pose().scale(module.scale(), module.scale());
+        module.render(graphics, delta, preview);
+        graphics.pose().popMatrix();
+    }
+
+    public static void load() {
+        if (!Files.exists(FILE)) return;
+        try (Reader reader = Files.newBufferedReader(FILE)) {
+            JsonObject root = JsonParser.parseReader(reader).getAsJsonObject();
+            for (HudModule module : MODULES.values()) {
+                if (root.has(module.id())) {
+                    module.load(root.getAsJsonObject(module.id()));
+                }
+            }
+            // The Memory module became System Usage; carry over its on/off state, position and look
+            if (!root.has("system_usage") && root.has("memory")) {
+                get("system_usage").load(root.getAsJsonObject("memory"));
+            }
+        } catch (Exception e) {
+            LOGGER.error("Failed to load {}", FILE, e);
+        }
+    }
+
+    public static void save() {
+        JsonObject root = new JsonObject();
+        for (HudModule module : MODULES.values()) root.add(module.id(), module.save());
+        try {
+            Files.createDirectories(FILE.getParent());
+            try (Writer writer = Files.newBufferedWriter(FILE)) {
+                GSON.toJson(root, writer);
+            }
+        } catch (Exception e) {
+            LOGGER.error("Failed to save {}", FILE, e);
+        }
+    }
+
+    public static boolean inWorld() {
+        return Minecraft.getInstance().level != null && Minecraft.getInstance().player != null;
+    }
+}

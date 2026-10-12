@@ -1,0 +1,5 @@
+{
+  "panel": "sirius_ui:container/panel",
+  "slot": "sirius_ui:container/slot",
+  "label_color": "0xFFB4BAC4"
+}

@@ -1,0 +1,18 @@
+{
+  "_comment": "Logo drawn in the bottom-left corner of screens. only_in_world limits it to screens opened while playing (inventory, pause menu, ...). height and margin are in GUI pixels. excluded_screens are screen class names.",
+  "enabled": true,
+  "only_in_world": true,
+  "texture": "sirius_ui:textures/gui/images/title/cornertitle.png",
+  "height": 12,
+  "margin": 4,
+  "opacity": 1.0,
+  "excluded_screens": [
+    "ChatScreen",
+    "InBedChatScreen",
+    "LevelLoadingScreen",
+    "GenericMessageScreen",
+    "ProgressScreen",
+    "ConnectScreen",
+    "GenericWaitingScreen"
+  ]
+}

@@ -42,13 +42,50 @@
         }
       },
       {
+        "comment": "Essential: host the world (singleplayer) or invite friends (hosting / on a server); hidden for guests in an Essential world",
+        "ref": "sirius_ui:elements/buttons/default.json",
+        "condition": "essential.can_invite && !essential.is_hosting && !game.is_multiplayer",
+        "variables": {
+          "button_label": "sirius_ui.essential.host_world"
+        },
+        "position": {
+          "x": "screen.width/2 - 75",
+          "y": "screen.height/2 - 16"
+        },
+        "size": {
+          "width": 150,
+          "height": 20
+        },
+        "action": {
+          "type": "essential_host_or_invite"
+        }
+      },
+      {
+        "ref": "sirius_ui:elements/buttons/default.json",
+        "condition": "essential.can_invite && (essential.is_hosting || game.is_multiplayer)",
+        "variables": {
+          "button_label": "sirius_ui.essential.invite"
+        },
+        "position": {
+          "x": "screen.width/2 - 75",
+          "y": "screen.height/2 - 16"
+        },
+        "size": {
+          "width": 150,
+          "height": 20
+        },
+        "action": {
+          "type": "essential_host_or_invite"
+        }
+      },
+      {
         "ref": "sirius_ui:elements/buttons/default.json",
         "variables": {
           "button_label": "menu.options"
         },
         "position": {
           "x": "screen.width/2 - 75",
-          "y": "screen.height/2 - 12"
+          "y": "essential.can_invite ? screen.height/2 + 8 : screen.height/2 - 12"
         },
         "size": {
           "width": 150,
@@ -66,7 +103,7 @@
         },
         "position": {
           "x": "screen.width/2 - 75",
-          "y": "screen.height/2 + 16"
+          "y": "essential.can_invite ? screen.height/2 + 32 : screen.height/2 + 16"
         },
         "size": {
           "width": 150,
@@ -84,7 +121,7 @@
         },
         "position": {
           "x": "screen.width/2 - 75",
-          "y": "screen.height/2 + 44"
+          "y": "essential.can_invite ? screen.height/2 + 56 : screen.height/2 + 44"
         },
         "size": {
           "width": 150,
@@ -102,7 +139,7 @@
         },
         "position": {
           "x": "screen.width/2 - 75",
-          "y": "screen.height/2 + 72"
+          "y": "essential.can_invite ? screen.height/2 + 80 : screen.height/2 + 72"
         },
         "size": {
           "width": 150,

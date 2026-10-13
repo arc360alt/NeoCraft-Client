@@ -54,6 +54,23 @@ public final class LoadingStyle {
         g.blitSprite(RenderPipelines.GUI_TEXTURED, TRACK, x, y, w, h);
     }
 
+    /** Progress bar for work with no known length (e.g. connecting): an accent segment sweeping across the track. */
+    public static void busyBar(GuiGraphicsExtractor g, int x0, int y0, int x1, int y1, long timeMs) {
+        int w = x1 - x0;
+        int h = Math.max(8, y1 - y0);
+        int y = y0 + (y1 - y0 - h) / 2;
+        g.blitSprite(RenderPipelines.GUI_TEXTURED, TRACK, x0, y, w, h);
+        int inner = w - 4;
+        int segment = inner / 4;
+        // Eased back-and-forth sweep, one pass every 1.2 seconds
+        double t = (timeMs % 2400L) / 1200.0;
+        double pos = t <= 1.0 ? t : 2.0 - t;
+        pos = pos * pos * (3 - 2 * pos);
+        int start = x0 + 2 + (int) Math.round((inner - segment) * pos);
+        g.fill(start, y + 2, start + segment, y + h - 2, 0xFFD946EF);
+        g.fill(start, y + 2, start + segment, y + 3, 0x40FFFFFF);
+    }
+
     /** Progress bar in the menu style: inset track, accent fill and a percentage. */
     public static void progressBar(GuiGraphicsExtractor g, int x0, int y0, int x1, int y1, float progress) {
         int w = x1 - x0;

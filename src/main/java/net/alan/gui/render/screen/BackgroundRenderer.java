@@ -153,7 +153,8 @@ public class BackgroundRenderer {
             "game.game_mode", "game.difficulty", "game.is_hard_difficulty",
             "game.can_modify_difficulty", "game.is_difficulty_locked",
             "game.has_cheats", "game.is_host", "game.is_op",
-            "game.is_connected", "game.is_realm", "game.player_count"
+            "game.is_connected", "game.is_realm", "game.player_count",
+            "mod.essential", "essential.is_hosting", "essential.can_invite", "essential.invite_count"
         };
         for (String key : gameKeys) {
             vars.put(key, GameStateProvider.resolve(key));

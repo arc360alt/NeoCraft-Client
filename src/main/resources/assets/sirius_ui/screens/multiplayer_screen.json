@@ -28,9 +28,118 @@
         "scale": "1.0"
       },
       {
+        "comment": "Essential: Servers / Friends' Worlds tabs, only when Essential is installed",
+        "type": "container",
+        "condition": "mod.essential",
+        "position": { "x": "14", "y": "34" },
+        "size": { "width": "screen.width - 28", "height": "20" },
+        "children": [
+          {
+            "ref": "sirius_ui:elements/buttons/default.json",
+            "condition": "state.mp_tab != 1",
+            "position": { "x": "parent.width / 2 - 102", "y": "0" },
+            "size": { "width": "100", "height": "20" },
+            "variables": { "button_label": "sirius_ui.essential.tab.servers", "text_color": "0xFFE0E4EA" },
+            "action": { "type": "set_var", "varName": "mp_tab", "varValue": "0" }
+          },
+          {
+            "ref": "sirius_ui:elements/buttons/default.json",
+            "condition": "state.mp_tab == 1",
+            "position": { "x": "parent.width / 2 - 102", "y": "0" },
+            "size": { "width": "100", "height": "20" },
+            "variables": { "button_label": "sirius_ui.essential.tab.servers", "text_color": "0xFFA0A8B4" },
+            "action": { "type": "set_var", "varName": "mp_tab", "varValue": "0" }
+          },
+          {
+            "ref": "sirius_ui:elements/buttons/default.json",
+            "condition": "state.mp_tab == 1",
+            "position": { "x": "parent.width / 2 + 2", "y": "0" },
+            "size": { "width": "100", "height": "20" },
+            "variables": { "button_label": "sirius_ui.essential.tab.friends", "text_color": "0xFFE0E4EA" },
+            "action": { "type": "set_var", "varName": "mp_tab", "varValue": "1" }
+          },
+          {
+            "ref": "sirius_ui:elements/buttons/default.json",
+            "condition": "state.mp_tab != 1",
+            "position": { "x": "parent.width / 2 + 2", "y": "0" },
+            "size": { "width": "100", "height": "20" },
+            "variables": { "button_label": "sirius_ui.essential.tab.friends", "text_color": "0xFFA0A8B4" },
+            "action": { "type": "set_var", "varName": "mp_tab", "varValue": "1" }
+          }
+        ]
+      },
+      {
+        "comment": "Essential: worlds and servers friends invited you to",
+        "type": "dynamic_list",
+        "id": "essential_invites_list",
+        "data_source": "essential_invites",
+        "condition": "mod.essential && state.mp_tab == 1",
+        "row_height": 44,
+        "gap": 4,
+        "background_color": "0x00000000",
+        "row_style": {
+          "background_color": "0x8815181E",
+          "background_color_alt": "0x8815181E",
+          "hover_background_color": "0xAA1E222A",
+          "selected_background_color": "0xCC262B35"
+        },
+        "divider": { "height": 0 },
+        "scrollbar": {
+          "track_color": "0x00000000",
+          "thumb_color": "0x18222830",
+          "width": 3
+        },
+        "position": { "x": "14", "y": "60" },
+        "size": { "width": "screen.width - 28", "height": "screen.height - 98" },
+        "row_template": {
+          "icon": { "x": 6, "y": 6, "w": 32, "h": 32, "placeholder_color": "0x60222830" },
+          "name": { "x": 46, "y": 8, "color": "0xFFE0E4EA" },
+          "description": { "x": 46, "y": 24, "color": "0xFF6B7380" },
+          "join_button": { "ref": "sirius_ui:elements/buttons/world/join.json" }
+        }
+      },
+      {
+        "type": "text",
+        "condition": "mod.essential && state.mp_tab == 1 && essential.invite_count == 0",
+        "position": { "x": "screen.width / 2 - this.width / 2", "y": "screen.height / 2 - 4" },
+        "text_key": "sirius_ui.essential.no_invites",
+        "color": "0xFF6B7380",
+        "shadow": true,
+        "scale": "1.0"
+      },
+      {
+        "type": "container",
+        "condition": "mod.essential && state.mp_tab == 1",
+        "position": { "x": "14", "y": "screen.height - 27" },
+        "size": { "width": "screen.width - 28", "height": "20" },
+        "children": [
+          {
+            "ref": "sirius_ui:elements/buttons/default.json",
+            "position": { "x": "parent.width / 2 - 104", "y": "0" },
+            "size": { "width": "100", "height": "20" },
+            "variables": {
+              "button_label": "sirius_ui.essential.friends",
+              "text_color": "0xFFE0E4EA"
+            },
+            "action": { "type": "essential_social" }
+          },
+          {
+            "ref": "sirius_ui:elements/buttons/default.json",
+            "position": { "x": "parent.width / 2 + 4", "y": "0" },
+            "size": { "width": "100", "height": "20" },
+            "variables": {
+              "button_label": "selectServer.refresh",
+              "text_color": "0xFFE0E4EA"
+            },
+            "action": { "type": "refresh_essential_invites" }
+          }
+        ]
+      },
+      {
         "type": "dynamic_list",
         "id": "server_list",
         "data_source": "servers",
+        "condition": "state.mp_tab != 1",
         "row_height": 44,
         "gap": 4,
         "background_color": "0x00000000",
@@ -58,8 +167,8 @@
           "thumb_color": "0x18222830",
           "width": 3
         },
-        "position": { "x": "14", "y": "36" },
-        "size": { "width": "screen.width - 28", "height": "screen.height - 74" },
+        "position": { "x": "14", "y": "mod.essential ? 60 : 36" },
+        "size": { "width": "screen.width - 28", "height": "mod.essential ? screen.height - 98 : screen.height - 74" },
         "row_template": {
           "icon": { "x": 6, "y": 6, "w": 32, "h": 32, "placeholder_color": "0x60222830" },
           "name": { "x": 46, "y": 8, "color": "0xFFE0E4EA" },
@@ -71,6 +180,7 @@
       },
       {
         "type": "container",
+        "condition": "state.mp_tab != 1",
         "position": { "x": "14", "y": "screen.height - 27" },
         "size": { "width": "screen.width - 28", "height": "20" },
         "children": [
@@ -103,7 +213,7 @@
             "size": { "width": "100", "height": "20" },
             "variables": {
               "button_label": "selectServer.refresh",
-              "text_color": "0xFF6B7380"
+              "text_color": "0xFFE0E4EA"
             },
             "action": { "type": "refresh_servers" }
           }

@@ -263,5 +263,16 @@
   "sirius_ui.system_usage.cpu": "CPU",
   "sirius_ui.system_usage.gpu": "GPU",
   "sirius_ui.system_usage.memory": "Memory",
-  "sirius_ui.system_usage.system_ram": "RAM"
+  "sirius_ui.system_usage.system_ram": "RAM",
+  "sirius_ui.essential.host_world": "Host World",
+  "sirius_ui.essential.invite": "Invite Friends",
+  "sirius_ui.essential.friends": "Friends",
+  "sirius_ui.essential.wardrobe": "Wardrobe",
+  "sirius_ui.essential.tab.servers": "Servers",
+  "sirius_ui.essential.tab.friends": "Friends' Worlds",
+  "sirius_ui.essential.no_invites": "No world invites yet",
+  "sirius_ui.essential.loading_name": "Loading…",
+  "sirius_ui.essential.world_of": "%s's World",
+  "sirius_ui.essential.world_invite": "Hosted by %s with Essential",
+  "sirius_ui.essential.server_invite": "%s invited you to %s"
 }

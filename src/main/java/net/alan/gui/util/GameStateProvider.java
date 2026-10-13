@@ -64,6 +64,12 @@ public class GameStateProvider {
             case "game.is_realm" -> 0; // 1.21.1 没有公开 API 判断是否连接到 Realm，默认为 false
             case "game.player_count" -> mc.level != null ? mc.level.players().size() : 0;
 
+            // Essential integration: layouts show their Essential buttons only when it is installed
+            case "mod.essential" -> net.alan.gui.compat.EssentialCompat.isLoaded() ? 1 : 0;
+            case "essential.is_hosting" -> net.alan.gui.compat.EssentialCompat.isHosting() ? 1 : 0;
+            case "essential.can_invite" -> net.alan.gui.compat.EssentialCompat.canInvite() ? 1 : 0;
+            case "essential.invite_count" -> net.alan.gui.data.source.EssentialInvitesDataSource.count();
+
             default -> {
                 LOGGER.debug("Unknown game state variable: {}", key);
                 yield 0;

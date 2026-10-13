@@ -289,7 +289,11 @@ public class DynamicListWidget extends BaseWidget {
         RenderContext mergedCtx = mergeContext(context);
         WidgetDimension dim = computeLayout(mergedCtx, width, height);
         Map<String, Integer> vars = buildNumericVars(mergedCtx, width, height, dim.w, dim.h);
-        if (!checkCondition(vars)) return;
+        if (!checkCondition(vars)) {
+            // A hidden list (e.g. on another tab) must not keep receiving typed text
+            if (searchBox != null) searchBox.setFocused(false);
+            return;
+        }
         int listX = x + dim.x;
         int listY = y + dim.y;
 

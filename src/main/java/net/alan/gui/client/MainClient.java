@@ -36,6 +36,7 @@ public class MainClient implements ClientModInitializer {
         ClientTickEvents.START_CLIENT_TICK.register(client -> net.alan.gui.util.ClientTasks.run());
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             ServerListDataSource.tick();
+            net.alan.gui.data.source.EssentialInvitesDataSource.tick();
             ClientModules.tick();
             if (client.level == null) Trackers.resetWorld();
             while (openClientKey.consumeClick()) {

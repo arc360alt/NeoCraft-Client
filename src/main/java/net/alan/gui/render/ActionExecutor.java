@@ -1,5 +1,6 @@
 package net.alan.gui.render;
 
+import net.alan.gui.compat.EssentialCompat;
 import net.alan.gui.util.McCompat;
 import net.alan.gui.data.Action;
 import net.alan.gui.data.source.PackDataSource;
@@ -697,6 +698,22 @@ public class ActionExecutor {
             case "refresh_servers" -> {
                 LOGGER.info("Refreshing server list");
                 ServerListDataSource.pingServers(() -> refreshAllDynamicLists());
+            }
+            // Essential integration; layouts only show these when Essential is installed
+            case "essential_host_or_invite" -> EssentialCompat.hostOrInvite();
+            case "essential_social" -> EssentialCompat.openSocialMenu();
+            case "essential_wardrobe" -> EssentialCompat.openWardrobe();
+            case "refresh_essential_invites" -> refreshAllDynamicLists();
+            case "join_essential_world" -> {
+                String address = action.getTarget();
+                if (address == null) {
+                    LOGGER.warn("join_essential_world action missing target (address)");
+                    return;
+                }
+                EssentialCompat.Invite invite = EssentialCompat.findInvite(address);
+                String name = invite != null && invite.hostName() != null ? invite.hostName() : I18n.get("selectServer.defaultName");
+                LOGGER.info("Joining Essential invite: {} ({})", name, address);
+                EssentialCompat.join(address, name, parentScreen);
             }
             default -> LOGGER.warn("Unknown action type: {}", type);
         }

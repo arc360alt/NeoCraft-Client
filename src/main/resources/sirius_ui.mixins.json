@@ -12,6 +12,7 @@
     "ChatScreenMixin",
     "ClientLevelMixin",
     "ClockMixin",
+    "ConnectScreenMixin",
     "ContainerScreenMixin",
     "CraftingScreenMixin",
     "CreateWorldScreenMixin",

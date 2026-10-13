@@ -163,12 +163,13 @@ public class ExpressionEvaluator {
                     if (!match('=')) throw new RuntimeException("Expected '==' for equality");
                     Function<Map<String, Integer>, Double> right = parseAddSub();
                     Function<Map<String, Integer>, Double> finalLeft = left;
-                    return vars -> finalLeft.apply(vars) == right.apply(vars) ? 1.0 : 0.0;
+                    // Operands are boxed Doubles, so compare the values rather than the references
+                    return vars -> finalLeft.apply(vars).doubleValue() == right.apply(vars).doubleValue() ? 1.0 : 0.0;
                 } else if (match('!')) {
                     if (!match('=')) throw new RuntimeException("Expected '!=' for inequality");
                     Function<Map<String, Integer>, Double> right = parseAddSub();
                     Function<Map<String, Integer>, Double> finalLeft = left;
-                    return vars -> finalLeft.apply(vars) != right.apply(vars) ? 1.0 : 0.0;
+                    return vars -> finalLeft.apply(vars).doubleValue() != right.apply(vars).doubleValue() ? 1.0 : 0.0;
                 }
                 return left;
             }

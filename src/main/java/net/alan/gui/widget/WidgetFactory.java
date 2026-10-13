@@ -398,6 +398,7 @@ public class WidgetFactory {
                     case "servers" -> ServerListDataSource::load;
                     case "realms" -> RealmsDataSource::load;
                     case "game_rules" -> GameRulesDataSource::load;
+                    case "essential_invites" -> net.alan.gui.data.source.EssentialInvitesDataSource::load;
                     default -> WorldSaveDataSource::load;
                 };
                 int rowH = json.has("row_height") ? json.get("row_height").getAsInt() : 36;
@@ -441,6 +442,8 @@ public class WidgetFactory {
                 }
                 if ("servers".equals(dsType)) {
                     ServerListDataSource.setPingListener(dw::softReload);
+                } else if ("essential_invites".equals(dsType)) {
+                    net.alan.gui.data.source.EssentialInvitesDataSource.setChangeListener(dw::softReload);
                 }
                 yield dw;
             }
@@ -911,6 +914,7 @@ public class WidgetFactory {
                 if (override.has("size")) jsonObj.add("size", override.get("size"));
                 if (override.has("enabled")) jsonObj.addProperty("enabled", override.get("enabled").getAsBoolean());
                 if (override.has("visible")) jsonObj.addProperty("visible", override.get("visible").getAsBoolean());
+                if (override.has("condition")) jsonObj.addProperty("condition", override.get("condition").getAsString());
                 if (override.has("box_id")) jsonObj.addProperty("box_id", override.get("box_id").getAsString());
                 if (override.has("target_id")) jsonObj.addProperty("target_id", override.get("target_id").getAsString());
                 if (override.has("action")) jsonObj.add("action", override.get("action"));

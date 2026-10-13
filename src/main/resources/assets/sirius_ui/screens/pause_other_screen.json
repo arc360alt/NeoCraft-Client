@@ -121,6 +121,30 @@
         },
         "size": { "width": 120, "height": 20 },
         "action": { "type": "open_screen", "screenId": "player_social" }
+      },
+      {
+        "comment": "Essential friends / social menu (left, 87%), only when Essential is installed",
+        "ref": "sirius_ui:elements/buttons/default.json",
+        "condition": "mod.essential",
+        "variables": { "button_label": "sirius_ui.essential.friends" },
+        "position": {
+          "x": "screen.width / 2 - 130",
+          "y": "screen.height * 87 / 100 - 5"
+        },
+        "size": { "width": 120, "height": 20 },
+        "action": { "type": "essential_social" }
+      },
+      {
+        "comment": "Essential wardrobe (right, 87%), only when Essential is installed",
+        "ref": "sirius_ui:elements/buttons/default.json",
+        "condition": "mod.essential",
+        "variables": { "button_label": "sirius_ui.essential.wardrobe" },
+        "position": {
+          "x": "screen.width / 2 + 10",
+          "y": "screen.height * 87 / 100 - 5"
+        },
+        "size": { "width": 120, "height": 20 },
+        "action": { "type": "essential_wardrobe" }
       }
     ]
   }

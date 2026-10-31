@@ -3,9 +3,12 @@ package net.alan.gui.registry;
 import net.alan.gui.util.McCompat;
 import com.mojang.realmsclient.RealmsMainScreen;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
+import net.alan.gui.data.source.PackDataSource;
 import net.alan.gui.screen.JsonScreen;
+import net.alan.gui.screen.PackSelectionScreenWrapper;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.*;
 import net.minecraft.client.gui.screens.achievement.StatsScreen;
 import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
@@ -16,6 +19,7 @@ import net.minecraft.client.gui.screens.options.controls.KeyBindsScreen;
 import net.minecraft.client.gui.screens.social.SocialInteractionsScreen;
 import net.minecraft.client.gui.screens.telemetry.TelemetryInfoScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -64,6 +68,15 @@ public class ScreenRegistry {
         register("stats", parent -> new StatsScreen(parent, Minecraft.getInstance().player.getStats()));
         register("share_to_lan", McCompat::shareWorldScreen);
 
+        register("vanilla_resource_packs", parent -> {
+            Minecraft mc = Minecraft.getInstance();
+            // Drop the JSON pack list's cached model so it picks up changes made in vanilla's screen
+            PackDataSource.unregister("resource_packs");
+            return new PackSelectionScreenWrapper(parent, mc.getResourcePackRepository(),
+                    mc.options::updateResourcePacks, mc.getResourcePackDirectory(),
+                    Component.translatable("resourcePack.title"));
+        });
+
         register("client_settings", net.alan.gui.hud.screen.ClientSettingsScreen::new);
         register("hud_editor", net.alan.gui.hud.screen.HudEditorScreen::new);
         register("screenshots", net.alan.gui.screenshot.ScreenshotManagerScreen::new);
@@ -83,6 +96,9 @@ public class ScreenRegistry {
             // Fabric has no built-in mod list; use Mod Menu's screen when it is installed
             if (!FabricLoader.getInstance().isModLoaded("modmenu")) {
                 LOGGER.warn("Mod list requested but Mod Menu is not installed");
+                SystemToast.addOrUpdate(McCompat.toastManager(), SystemToast.SystemToastId.PERIODIC_NOTIFICATION,
+                        Component.translatable("sirius_ui.toast.modmenu_missing.title"),
+                        Component.translatable("sirius_ui.toast.modmenu_missing.description"));
                 return null;
             }
             try {

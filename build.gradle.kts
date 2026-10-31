@@ -12,6 +12,13 @@ base {
     archivesName.set(project.property("mod_id") as String)
 }
 
+repositories {
+    maven("https://api.modrinth.com/maven") {
+        name = "Modrinth"
+        content { includeGroup("maven.modrinth") }
+    }
+}
+
 loom {
     runConfigs.all {
         ideConfigGenerated(true)
@@ -26,6 +33,14 @@ dependencies {
 
     // Needed at runtime so the mod's assets (layouts, textures, sounds, lang) are loaded as a resource pack
     implementation("net.fabricmc.fabric-api:fabric-api:${project.property("deps.fabric_api")}")
+
+    // Mods this one integrates with, so runClient can test those integrations. Only on the dev
+    // runtime classpath: not compiled against, not bundled and not written into published metadata.
+    if (minecraftVersion == "26.3") {
+        localRuntime("maven.modrinth:modmenu:${project.property("test.modmenu")}")
+        localRuntime("maven.modrinth:sodium:${project.property("test.sodium")}")
+        localRuntime("maven.modrinth:sodium-extra:${project.property("test.sodium_extra")}")
+    }
 }
 
 tasks.processResources {

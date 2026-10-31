@@ -78,6 +78,15 @@
     { "height": 20, "children": [
       { "type": "text", "color": "0x00000000", "text": { "color": "0xBFFFFFFF", "text_key": "options.onlyShowSecureChat" }, "position": { "x": "parent.width / 9 + 2", "y": "parent.height / 2 - this.height / 2" }, "size": { "width": "this.label_w", "height": 20 } },
       { "ref": "sirius_ui:elements/buttons/selector/chat/only_show_secure_chat.json", "text": {}, "position": { "x": "this.control_x" }, "size": { "width": "this.control_w", "height": 20 } }
-    ]}
+    ]},
+    { "height": 20, "children": [
+      { "type": "text", "color": "0x00000000", "text": { "color": "0xBFFFFFFF", "text_key": "options.chat.drafts" }, "position": { "x": "parent.width / 9 + 2", "y": "parent.height / 2 - this.height / 2" }, "size": { "width": "this.label_w", "height": 20 } },
+      { "ref": "sirius_ui:elements/buttons/selector/chat/save_chat_drafts.json", "text": {}, "position": { "x": "this.control_x" }, "size": { "width": "this.control_w", "height": 20 } }
+    ]},
+    { "height": 8, "children": [] },
+    { "height": 20, "children": [
+      { "ref": "sirius_ui:elements/buttons/default.json", "variables": { "button_label": "sirius_ui.options.more_vanilla" }, "position": { "x": "parent.width / 9", "y": "0" }, "size": { "width": "parent.width * 7 / 9", "height": 20 }, "action": { "type": "open_screen", "screenId": "chat_settings" } }
+    ]},
+    { "height": 5, "children": [] }
   ]
 }

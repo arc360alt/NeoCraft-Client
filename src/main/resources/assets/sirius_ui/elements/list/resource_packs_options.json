@@ -143,6 +143,22 @@
       }
     },
     {
+      "comment": "Vanilla resource pack screen",
+      "type": "button",
+      "position": { "x": "92", "y": "parent.height - 22" },
+      "size": { "width": "parent.width - 154", "height": "20" },
+      "text": {
+        "text_key": "sirius_ui.options.more_vanilla",
+        "color": "0xFFCCCCCC",
+        "shadow": true
+      },
+      "action": { "type": "open_screen", "screenId": "vanilla_resource_packs" },
+      "texture": {
+        "normal": "sirius_ui:buttons/default_button",
+        "highlighted": "sirius_ui:buttons/default_button_highlighted"
+      }
+    },
+    {
       "comment": "��ɰ�ť",
       "type": "button",
       "position": { "x": "parent.width - 56", "y": "parent.height - 22" },

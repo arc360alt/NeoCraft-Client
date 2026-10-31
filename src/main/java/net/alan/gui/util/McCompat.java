@@ -2,6 +2,7 @@ package net.alan.gui.util;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.toasts.ToastManager;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.input.KeyEvent;
@@ -28,6 +29,14 @@ public final class McCompat {
         /*return Minecraft.getInstance().gui.screen();
         *///?} else {
         return Minecraft.getInstance().screen;
+        //?}
+    }
+
+    public static ToastManager toastManager() {
+        //? if >=26.2 {
+        /*return Minecraft.getInstance().gui.toastManager();
+        *///?} else {
+        return Minecraft.getInstance().getToastManager();
         //?}
     }
 

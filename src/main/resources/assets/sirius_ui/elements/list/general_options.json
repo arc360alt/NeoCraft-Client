@@ -53,6 +53,19 @@
     { "height": 22, "children": [
       { "type": "text", "color": "0x00000000", "text": { "color": "0xBFFFFFFF", "text_key": "options.telemetry.button" }, "position": { "x": "parent.width / 9 + 2", "y": "parent.height / 2 - this.height / 2" }, "size": { "width": "this.label_w", "height": 20 } },
       { "ref": "sirius_ui:elements/buttons/arrow_switch/general/telemetry.json", "text": {}, "position": { "x": "this.control_x" }, "size": { "width": "this.control_w", "height": 20 } }
-    ]}
+    ]},
+    { "height": 22, "children": [
+      { "type": "text", "color": "0x00000000", "text": { "color": "0xBFFFFFFF", "text_key": "sirius_ui.options.advanced_tooltips" }, "position": { "x": "parent.width / 9 + 2", "y": "parent.height / 2 - this.height / 2" }, "size": { "width": "this.label_w", "height": 20 } },
+      { "ref": "sirius_ui:elements/buttons/selector/general/advanced_tooltips.json", "text": {}, "position": { "x": "this.control_x" }, "size": { "width": "this.control_w", "height": 20 } }
+    ]},
+    { "height": 22, "children": [
+      { "type": "text", "color": "0x00000000", "text": { "color": "0xBFFFFFFF", "text_key": "sirius_ui.options.pause_on_lost_focus" }, "position": { "x": "parent.width / 9 + 2", "y": "parent.height / 2 - this.height / 2" }, "size": { "width": "this.label_w", "height": 20 } },
+      { "ref": "sirius_ui:elements/buttons/selector/general/pause_on_lost_focus.json", "text": {}, "position": { "x": "this.control_x" }, "size": { "width": "this.control_w", "height": 20 } }
+    ]},
+    { "height": 8, "children": [] },
+    { "height": 20, "children": [
+      { "ref": "sirius_ui:elements/buttons/default.json", "variables": { "button_label": "sirius_ui.options.more_vanilla" }, "position": { "x": "parent.width / 9", "y": "0" }, "size": { "width": "parent.width * 7 / 9", "height": 20 }, "action": { "type": "open_screen", "screenId": "options" } }
+    ]},
+    { "height": 5, "children": [] }
   ]
 }

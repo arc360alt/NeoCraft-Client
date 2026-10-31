@@ -5,15 +5,15 @@
       {
         "comment": "中央半透明卡片（宽400，高占屏幕60%）",
         "x": "screen.width / 2 - 200",
-        "y": "screen.height * 20 / 100",
+        "y": "screen.height * (20 - 8 * mod.essential) / 100",
         "width": 400,
-        "height": "screen.height * 60 / 100",
+        "height": "screen.height * (60 + 16 * mod.essential) / 100",
         "color": "0x88000000"
       },
       {
         "comment": "标题下方装饰线",
         "x": "screen.width / 2 - 120",
-        "y": "screen.height * 33 / 100",
+        "y": "screen.height * (33 - 8 * mod.essential) / 100",
         "width": 240,
         "height": 1,
         "color": "0x44FFFFFF"
@@ -21,7 +21,7 @@
       {
         "comment": "分组线1（信息 / 社区之间）",
         "x": "screen.width / 2 - 150",
-        "y": "screen.height * 50 / 100",
+        "y": "screen.height * (50 - 8 * mod.essential) / 100",
         "width": 300,
         "height": 1,
         "color": "0x22FFFFFF"
@@ -29,8 +29,16 @@
       {
         "comment": "分组线2（社区 / 多人之间）",
         "x": "screen.width / 2 - 150",
-        "y": "screen.height * 65 / 100",
+        "y": "screen.height * (65 - 8 * mod.essential) / 100",
         "width": 300,
+        "height": 1,
+        "color": "0x22FFFFFF"
+      },
+      {
+        "comment": "Divider 3 (multiplayer / Essential), only when Essential is installed",
+        "x": "screen.width / 2 - 150",
+        "y": "screen.height * 72 / 100",
+        "width": "300 * mod.essential",
         "height": 1,
         "color": "0x22FFFFFF"
       }
@@ -50,7 +58,7 @@
         "text_key": "menu.other",
         "position": {
           "x": "screen.width / 2 - this.width / 2",
-          "y": "screen.height * 30 / 100 - 15"
+          "y": "screen.height * (30 - 8 * mod.essential) / 100 - 15"
         },
         "color": "0xFFFFFFFF",
         "shadow": true,
@@ -62,7 +70,7 @@
         "variables": { "button_label": "gui.advancements" },
         "position": {
           "x": "screen.width / 2 - 130",
-          "y": "screen.height * 42 / 100 - 5"
+          "y": "screen.height * (42 - 8 * mod.essential) / 100 - 5"
         },
         "size": { "width": 120, "height": 20 },
         "action": { "type": "open_screen", "screenId": "advancements" }
@@ -73,7 +81,7 @@
         "variables": { "button_label": "gui.stats" },
         "position": {
           "x": "screen.width / 2 + 10",
-          "y": "screen.height * 42 / 100 - 5"
+          "y": "screen.height * (42 - 8 * mod.essential) / 100 - 5"
         },
         "size": { "width": 120, "height": 20 },
         "action": { "type": "open_screen", "screenId": "stats" }
@@ -84,7 +92,7 @@
         "variables": { "button_label": "menu.sendFeedback" },
         "position": {
           "x": "screen.width / 2 - 130",
-          "y": "screen.height * 57 / 100 - 5"
+          "y": "screen.height * (57 - 8 * mod.essential) / 100 - 5"
         },
         "size": { "width": 120, "height": 20 },
         "action": { "type": "open_link", "url": "https://aka.ms/javafeedback?ref=game" }
@@ -95,7 +103,7 @@
         "variables": { "button_label": "menu.reportBugs" },
         "position": {
           "x": "screen.width / 2 + 10",
-          "y": "screen.height * 57 / 100 - 5"
+          "y": "screen.height * (57 - 8 * mod.essential) / 100 - 5"
         },
         "size": { "width": 120, "height": 20 },
         "action": { "type": "open_link", "url": "https://aka.ms/snapshotbugs?ref=game" }
@@ -106,7 +114,7 @@
         "variables": { "button_label": "sirius_ui.menu.share_world" },
         "position": {
           "x": "screen.width / 2 - 130",
-          "y": "screen.height * 72 / 100 - 5"
+          "y": "screen.height * (72 - 8 * mod.essential) / 100 - 5"
         },
         "size": { "width": 120, "height": 20 },
         "action": { "type": "open_screen", "screenId": "share_to_lan" }
@@ -117,31 +125,31 @@
         "variables": { "button_label": "menu.playerReporting" },
         "position": {
           "x": "screen.width / 2 + 10",
-          "y": "screen.height * 72 / 100 - 5"
+          "y": "screen.height * (72 - 8 * mod.essential) / 100 - 5"
         },
         "size": { "width": 120, "height": 20 },
         "action": { "type": "open_screen", "screenId": "player_social" }
       },
       {
-        "comment": "Essential friends / social menu (left, 87%), only when Essential is installed",
+        "comment": "Essential friends / social menu (left), only when Essential is installed",
         "ref": "sirius_ui:elements/buttons/default.json",
         "condition": "mod.essential",
         "variables": { "button_label": "sirius_ui.essential.friends" },
         "position": {
           "x": "screen.width / 2 - 130",
-          "y": "screen.height * 87 / 100 - 5"
+          "y": "screen.height * 79 / 100 - 5"
         },
         "size": { "width": 120, "height": 20 },
         "action": { "type": "essential_social" }
       },
       {
-        "comment": "Essential wardrobe (right, 87%), only when Essential is installed",
+        "comment": "Essential wardrobe (right), only when Essential is installed",
         "ref": "sirius_ui:elements/buttons/default.json",
         "condition": "mod.essential",
         "variables": { "button_label": "sirius_ui.essential.wardrobe" },
         "position": {
           "x": "screen.width / 2 + 10",
-          "y": "screen.height * 87 / 100 - 5"
+          "y": "screen.height * 79 / 100 - 5"
         },
         "size": { "width": 120, "height": 20 },
         "action": { "type": "essential_wardrobe" }

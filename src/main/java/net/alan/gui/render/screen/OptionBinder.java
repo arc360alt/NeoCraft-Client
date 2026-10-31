@@ -66,6 +66,10 @@ public class OptionBinder {
             case "chatHeightFocused" -> opts.chatHeightFocused().get();
             case "chatHeightUnfocused" -> opts.chatHeightUnfocused().get();
             case "mouseWheelSensitivity" -> opts.mouseWheelSensitivity().get();
+            case "cloudRange" -> opts.cloudRange().get().doubleValue();
+            case "weatherRadius" -> opts.weatherRadius().get().doubleValue();
+            case "chunkSectionFadeInTime" -> opts.chunkSectionFadeInTime().get();
+            case "sprintWindow" -> opts.sprintWindow().get().doubleValue();
             default -> 0.5;
         };
     }
@@ -110,6 +114,11 @@ public class OptionBinder {
             case "chatHeightFocused" -> opts.chatHeightFocused().set(value);
             case "chatHeightUnfocused" -> opts.chatHeightUnfocused().set(value);
             case "mouseWheelSensitivity" -> opts.mouseWheelSensitivity().set(value);
+            case "cloudRange" -> opts.cloudRange().set((int) Math.round(value));
+            case "weatherRadius" -> opts.weatherRadius().set((int) Math.round(value));
+            // Vanilla steps chunk fade in 0.05s (one tick)
+            case "chunkSectionFadeInTime" -> opts.chunkSectionFadeInTime().set(Math.round(value * 20.0) / 20.0);
+            case "sprintWindow" -> opts.sprintWindow().set((int) Math.round(value));
         }
     }
 
@@ -167,7 +176,9 @@ public class OptionBinder {
                 if (v == 110) yield "options.fov.max";
                 yield String.valueOf(v);
             }
-            case "renderDistance", "simulationDistance" -> String.valueOf((int) Math.round(value));
+            case "renderDistance", "simulationDistance", "cloudRange", "weatherRadius", "sprintWindow" ->
+                    String.valueOf((int) Math.round(value));
+            case "chunkSectionFadeInTime" -> value <= 0.0 ? "options.off" : String.format("%.2fs", value);
             case "maxFps" -> {
                 int v = (int) Math.round(value);
                 if (v >= 260) yield "options.framerateLimit.max";
@@ -276,6 +287,22 @@ public class OptionBinder {
             case "hideServerAddress" -> String.valueOf(opts.hideServerAddress).toLowerCase();
             case "advancedItemTooltips" -> String.valueOf(opts.advancedItemTooltips).toLowerCase();
             case "pauseOnLostFocus" -> String.valueOf(opts.pauseOnLostFocus).toLowerCase();
+            case "improvedTransparency" -> String.valueOf(opts.improvedTransparency().get());
+            case "cutoutLeaves" -> String.valueOf(opts.cutoutLeaves().get());
+            case "vignette" -> String.valueOf(opts.vignette().get());
+            case "exclusiveFullscreen" -> String.valueOf(opts.exclusiveFullscreen().get());
+            case "textureFiltering" -> String.valueOf(opts.textureFiltering().get().ordinal());
+            case "maxAnisotropyBit" -> String.valueOf(opts.maxAnisotropyBit().get());
+            case "inactivityFpsLimit" -> String.valueOf(opts.inactivityFpsLimit().get().ordinal());
+            case "musicFrequency" -> String.valueOf(opts.musicFrequency().get().ordinal());
+            case "musicToast" -> String.valueOf(opts.musicToast().get().ordinal());
+            case "invertMouseX" -> String.valueOf(opts.invertMouseX().get());
+            case "toggleAttack" -> String.valueOf(opts.toggleAttack().get());
+            case "toggleUse" -> String.valueOf(opts.toggleUse().get());
+            case "rotateWithMinecart" -> String.valueOf(opts.rotateWithMinecart().get());
+            case "allowCursorChanges" -> String.valueOf(opts.allowCursorChanges().get());
+            case "highContrastBlockOutline" -> String.valueOf(opts.highContrastBlockOutline().get());
+            case "saveChatDrafts" -> String.valueOf(opts.saveChatDrafts().get());
             default -> "";
         };
     }
@@ -411,6 +438,29 @@ public class OptionBinder {
             case "hideServerAddress" -> opts.hideServerAddress = Boolean.parseBoolean(valueKey);
             case "advancedItemTooltips" -> opts.advancedItemTooltips = Boolean.parseBoolean(valueKey);
             case "pauseOnLostFocus" -> opts.pauseOnLostFocus = Boolean.parseBoolean(valueKey);
+            case "improvedTransparency" -> opts.improvedTransparency().set(Boolean.parseBoolean(valueKey));
+            case "cutoutLeaves" -> opts.cutoutLeaves().set(Boolean.parseBoolean(valueKey));
+            case "vignette" -> opts.vignette().set(Boolean.parseBoolean(valueKey));
+            case "exclusiveFullscreen" -> opts.exclusiveFullscreen().set(Boolean.parseBoolean(valueKey));
+            case "textureFiltering" -> setByOrdinal(opts.textureFiltering(), net.minecraft.client.TextureFilteringMethod.values(), valueKey);
+            case "maxAnisotropyBit" -> opts.maxAnisotropyBit().set(Integer.parseInt(valueKey));
+            case "inactivityFpsLimit" -> setByOrdinal(opts.inactivityFpsLimit(), net.minecraft.client.InactivityFpsLimit.values(), valueKey);
+            case "musicFrequency" -> setByOrdinal(opts.musicFrequency(), net.minecraft.client.sounds.MusicManager.MusicFrequency.values(), valueKey);
+            case "musicToast" -> setByOrdinal(opts.musicToast(), net.minecraft.client.MusicToastDisplayState.values(), valueKey);
+            case "invertMouseX" -> opts.invertMouseX().set(Boolean.parseBoolean(valueKey));
+            case "toggleAttack" -> opts.toggleAttack().set(Boolean.parseBoolean(valueKey));
+            case "toggleUse" -> opts.toggleUse().set(Boolean.parseBoolean(valueKey));
+            case "rotateWithMinecart" -> opts.rotateWithMinecart().set(Boolean.parseBoolean(valueKey));
+            case "allowCursorChanges" -> opts.allowCursorChanges().set(Boolean.parseBoolean(valueKey));
+            case "highContrastBlockOutline" -> opts.highContrastBlockOutline().set(Boolean.parseBoolean(valueKey));
+            case "saveChatDrafts" -> opts.saveChatDrafts().set(Boolean.parseBoolean(valueKey));
+        }
+    }
+
+    private static <E> void setByOrdinal(net.minecraft.client.OptionInstance<E> option, E[] values, String valueKey) {
+        int idx = Integer.parseInt(valueKey);
+        if (idx >= 0 && idx < values.length) {
+            option.set(values[idx]);
         }
     }
 
@@ -498,6 +548,26 @@ public class OptionBinder {
             case "advancedItemTooltips" -> opts.advancedItemTooltips = false;
             case "pauseOnLostFocus" -> opts.pauseOnLostFocus = true;
             case "mouseWheelSensitivity" -> opts.mouseWheelSensitivity().set(1.0);
+            case "improvedTransparency" -> opts.improvedTransparency().set(false);
+            case "cutoutLeaves" -> opts.cutoutLeaves().set(true);
+            case "vignette" -> opts.vignette().set(true);
+            case "exclusiveFullscreen" -> opts.exclusiveFullscreen().set(false);
+            case "textureFiltering" -> opts.textureFiltering().set(net.minecraft.client.TextureFilteringMethod.NONE);
+            case "maxAnisotropyBit" -> opts.maxAnisotropyBit().set(2);
+            case "inactivityFpsLimit" -> opts.inactivityFpsLimit().set(net.minecraft.client.InactivityFpsLimit.AFK);
+            case "musicFrequency" -> opts.musicFrequency().set(net.minecraft.client.sounds.MusicManager.MusicFrequency.DEFAULT);
+            case "musicToast" -> opts.musicToast().set(net.minecraft.client.MusicToastDisplayState.NEVER);
+            case "invertMouseX" -> opts.invertMouseX().set(false);
+            case "toggleAttack" -> opts.toggleAttack().set(false);
+            case "toggleUse" -> opts.toggleUse().set(false);
+            case "rotateWithMinecart" -> opts.rotateWithMinecart().set(false);
+            case "allowCursorChanges" -> opts.allowCursorChanges().set(true);
+            case "highContrastBlockOutline" -> opts.highContrastBlockOutline().set(false);
+            case "saveChatDrafts" -> opts.saveChatDrafts().set(false);
+            case "cloudRange" -> opts.cloudRange().set(128);
+            case "weatherRadius" -> opts.weatherRadius().set(10);
+            case "chunkSectionFadeInTime" -> opts.chunkSectionFadeInTime().set(0.75);
+            case "sprintWindow" -> opts.sprintWindow().set(7);
         }
     }
 }

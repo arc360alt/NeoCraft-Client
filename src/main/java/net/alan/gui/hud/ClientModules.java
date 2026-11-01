@@ -30,6 +30,9 @@ public final class ClientModules {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("sirius_ui").resolve("client_modules.json");
     private static final Map<String, HudModule> MODULES = new LinkedHashMap<>();
+    // Last loaded config, so elements from mods that register late (or aren't installed right now) keep their data
+    private static JsonObject savedRoot = new JsonObject();
+    private static boolean initialized;
 
     private ClientModules() {}
 
@@ -84,9 +87,38 @@ public final class ClientModules {
         MODULES.put(module.id(), module);
     }
 
+    /**
+     * Adds a module from another mod (see {@link net.alan.gui.api.NeoCraftHudApi}). Modules registered
+     * after start-up get their saved position and settings straight away.
+     */
+    public static void registerExternal(HudModule module) {
+        if (MODULES.containsKey(module.id())) {
+            LOGGER.warn("HUD element {} is already registered, ignoring the second registration", module.id());
+            return;
+        }
+        register(module);
+        if (initialized && savedRoot.has(module.id())) {
+            try {
+                module.load(savedRoot.getAsJsonObject(module.id()));
+            } catch (Exception e) {
+                LOGGER.warn("Failed to load saved data for {}", module.id(), e);
+            }
+        }
+    }
+
     public static void init() {
         registerAll();
+        // Other mods add their elements through the "neocraft_ui:hud" entrypoint
+        for (var container : FabricLoader.getInstance().getEntrypointContainers(
+                net.alan.gui.api.NeoCraftHudEntrypoint.KEY, net.alan.gui.api.NeoCraftHudEntrypoint.class)) {
+            try {
+                container.getEntrypoint().registerHudElements();
+            } catch (Throwable t) {
+                LOGGER.error("Mod {} failed to register its HUD elements", container.getProvider().getMetadata().getId(), t);
+            }
+        }
         load();
+        initialized = true;
     }
 
     public static List<HudModule> all() {
@@ -135,6 +167,7 @@ public final class ClientModules {
         if (!Files.exists(FILE)) return;
         try (Reader reader = Files.newBufferedReader(FILE)) {
             JsonObject root = JsonParser.parseReader(reader).getAsJsonObject();
+            savedRoot = root;
             for (HudModule module : MODULES.values()) {
                 if (root.has(module.id())) {
                     module.load(root.getAsJsonObject(module.id()));
@@ -150,8 +183,10 @@ public final class ClientModules {
     }
 
     public static void save() {
-        JsonObject root = new JsonObject();
+        // Start from the loaded file so entries of mods that aren't installed this session survive
+        JsonObject root = savedRoot.deepCopy();
         for (HudModule module : MODULES.values()) root.add(module.id(), module.save());
+        savedRoot = root;
         try {
             Files.createDirectories(FILE.getParent());
             try (Writer writer = Files.newBufferedWriter(FILE)) {

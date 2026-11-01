@@ -281,5 +281,7 @@
   "sirius_ui.essential.loading_name": "Loading…",
   "sirius_ui.essential.world_of": "%s's World",
   "sirius_ui.essential.world_invite": "Hosted by %s with Essential",
-  "sirius_ui.essential.server_invite": "%s invited you to %s"
+  "sirius_ui.essential.server_invite": "%s invited you to %s",
+  "sirius_ui.hud_editor.multi_hint": "Ctrl-click or drag a box to select several · Ctrl+A selects all · arrows nudge",
+  "sirius_ui.hud_editor.selected": "%s selected · drag one to move them all · scroll to resize"
 }

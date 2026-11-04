@@ -22,6 +22,10 @@ public final class MixinTargets {
 
     public static final String BLIT_TEXTURE = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit("
             + PIPELINE + "Lnet/minecraft/resources/Identifier;IIFFIIII)V";
+    /** GuiGraphicsExtractor#blitSprite(pipeline, sprite, x, y, w, h) and the coloured overload it calls. */
+    public static final String BLIT_SPRITE_METHOD = "blitSprite(" + PIPELINE + "Lnet/minecraft/resources/Identifier;IIII)V";
+    public static final String BLIT_SPRITE_TINTED = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite("
+            + PIPELINE + "Lnet/minecraft/resources/Identifier;IIIII)V";
     public static final String BLIT_SPRITE_REGION = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite("
             + PIPELINE + "Lnet/minecraft/resources/Identifier;IIIIIIII)V";
 }

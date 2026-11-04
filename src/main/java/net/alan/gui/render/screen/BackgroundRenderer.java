@@ -127,7 +127,8 @@ public class BackgroundRenderer {
         try {
             long color = Long.parseLong(trimmed, 16);
             if (trimmed.length() <= 6) color |= 0xFF000000L;
-            return (int) color;
+            // Dark panel colours follow the theme; text and other colours pass through unchanged
+            return net.alan.gui.theme.Theme.remap((int) color);
         } catch (NumberFormatException e) { return 0xFFFFFFFF; }
     }
 

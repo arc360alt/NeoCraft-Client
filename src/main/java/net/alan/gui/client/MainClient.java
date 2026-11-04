@@ -32,6 +32,7 @@ public class MainClient implements ClientModInitializer {
         CardDataSourceRegistry.register("delete_confirm_info", new DeleteConfirmDataSource());
         ClientModules.init();
         net.alan.gui.hud.BlockHarvester.register();
+        net.alan.gui.hud.SessionTracker.register();
         registerKeys();
         ClientTickEvents.START_CLIENT_TICK.register(client -> net.alan.gui.util.ClientTasks.run());
         ClientTickEvents.END_CLIENT_TICK.register(client -> {

@@ -18,7 +18,7 @@ final class BoxStyle {
     }
 
     void box(GuiGraphicsExtractor graphics, int x, int y, int w, int h) {
-        if (background.get()) graphics.fill(x, y, x + w, y + h, backgroundColor.get());
+        if (background.get()) net.alan.gui.theme.Theme.box(graphics, x, y, x + w, y + h, net.alan.gui.theme.Theme.hud(backgroundColor.get()));
     }
 
     interface Adder {

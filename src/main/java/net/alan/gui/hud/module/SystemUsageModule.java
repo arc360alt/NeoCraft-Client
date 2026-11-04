@@ -143,7 +143,7 @@ public class SystemUsageModule extends TextModule {
         int lineH = font.lineHeight + 1;
         width = (vertical ? widest : total) + pad * 2;
         height = (vertical ? stats.size() * lineH - 1 : lineH - 1) - 1 + (box ? 6 : 0);
-        if (box) g.fill(0, 0, width, height, backgroundColor.get());
+        if (box) net.alan.gui.theme.Theme.box(g, 0, 0, width, height, net.alan.gui.theme.Theme.hud(backgroundColor.get()));
 
         int x = pad, y = box ? 3 : 0;
         for (int i = 0; i < stats.size(); i++) {

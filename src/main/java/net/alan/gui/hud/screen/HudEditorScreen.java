@@ -86,15 +86,15 @@ public class HudEditorScreen extends Screen {
             boolean isSelected = selected.contains(m);
             boolean hover = isSelected || m == dragging || (dragging == null && !boxSelecting && UiKit.inside(mx, my, b[0], b[1], b[2], b[3]));
             if (isSelected) g.fill(b[0], b[1], b[0] + b[2], b[1] + b[3], 0x22FFFFFF);
-            outline(g, b, isSelected ? 0xFFFFFFFF : hover ? UiKit.ACCENT : 0x60FFFFFF);
+            outline(g, b, isSelected ? 0xFFFFFFFF : hover ? UiKit.accent() : 0x60FFFFFF);
             if (hover || vanilla) {
                 Component name = Component.translatable(m.nameKey());
                 int ty = b[1] - 10 >= 0 ? b[1] - 10 : b[1] + b[3] + 2;
-                g.text(font, name, b[0], ty, hover ? UiKit.ACCENT : UiKit.SUBTLE, true);
+                g.text(font, name, b[0], ty, hover ? UiKit.accent() : UiKit.SUBTLE, true);
             }
         }
-        if (guideX != null) g.fill(guideX, 0, guideX + 1, height, UiKit.ACCENT);
-        if (guideY != null) g.fill(0, guideY, width, guideY + 1, UiKit.ACCENT);
+        if (guideX != null) g.fill(guideX, 0, guideX + 1, height, UiKit.accent());
+        if (guideY != null) g.fill(0, guideY, width, guideY + 1, UiKit.accent());
 
         if (boxSelecting) {
             int[] r = boxRect();

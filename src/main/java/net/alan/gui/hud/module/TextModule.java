@@ -58,7 +58,7 @@ public abstract class TextModule extends HudModule {
         width = font.width(labelPart) + font.width(valuePart) + pad * 2;
         height = font.lineHeight - 1 + (box ? 6 : 0);
         if (box) {
-            graphics.fill(0, 0, width, height, backgroundColor.get());
+            net.alan.gui.theme.Theme.box(graphics, 0, 0, width, height, net.alan.gui.theme.Theme.hud(backgroundColor.get()));
         }
         int ty = box ? 3 : 0;
         graphics.text(font, labelPart, pad, ty, labelColor.get(), shadow.get());

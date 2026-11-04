@@ -7,13 +7,16 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.alan.gui.theme.Theme;
 
 /** Drawing helpers so the client screens match the rest of SIRIUS Ui (same sprites and colours). */
 public final class UiKit {
     public static final int TEXT = 0xFFE0E4EA;
     public static final int MUTED = 0xFF6B7380;
     public static final int SUBTLE = 0xFF8A93A3;
-    public static final int ACCENT = 0xFFD946EF;
+    /** The theme's accent colour (highlights, selected and enabled markers). */
+    public static int accent() { return net.alan.gui.theme.Theme.accent(); }
+
     public static final int ON = 0xFF4CC86E;
     public static final int OFF = 0xFF2A2E36;
     public static final int HEADER_HEIGHT = 28;
@@ -50,12 +53,12 @@ public final class UiKit {
 
     /** Dark backdrop with header and footer bars, like the JSON menus. */
     public static void backdrop(GuiGraphicsExtractor g, int w, int h, boolean footer) {
-        g.fill(0, 0, w, h, 0xDD0E1014);
-        g.fill(0, 0, w, HEADER_HEIGHT, 0xEE111318);
+        g.fill(0, 0, w, h, Theme.remap(0xDD0E1014));
+        g.fill(0, 0, w, HEADER_HEIGHT, Theme.remap(0xEE111318));
         g.fill(0, HEADER_HEIGHT, w, HEADER_HEIGHT + 1, 0x18222830);
         if (footer) {
             g.fill(0, h - 32, w, h - 31, 0x18222830);
-            g.fill(0, h - 31, w, h, 0xEE111318);
+            g.fill(0, h - 31, w, h, Theme.remap(0xEE111318));
         }
     }
 
@@ -94,7 +97,7 @@ public final class UiKit {
     /** On/off switch, 24x12. */
     public static void toggle(GuiGraphicsExtractor g, int x, int y, boolean on, float anim) {
         g.fill(x, y, x + 24, y + 12, 0xFF000000);
-        int track = net.minecraft.util.ARGB.srgbLerp(anim, OFF, ON);
+        int track = net.minecraft.util.ARGB.srgbLerp(anim, Theme.remap(OFF), accentOn());
         g.fill(x + 1, y + 1, x + 23, y + 11, track);
         int knobX = x + 2 + Math.round(anim * 12);
         g.fill(knobX, y + 2, knobX + 8, y + 10, 0xFFE0E4EA);
@@ -107,6 +110,11 @@ public final class UiKit {
         int fill = (int) Math.round((w - 8) * progress);
         if (fill > 0) g.blitSprite(RenderPipelines.GUI_TEXTURED, SLIDER_FILLED, x, y, fill + 4, h);
         g.blitSprite(RenderPipelines.GUI_TEXTURED, hover ? HANDLE_HOVER : HANDLE, x + fill, y, 8, h);
+    }
+
+    /** Switch colour when on: green with the default theme, otherwise the theme accent. */
+    public static int accentOn() {
+        return Theme.accent() == Theme.DEFAULT_ACCENT ? ON : Theme.accent();
     }
 
     public static void centered(GuiGraphicsExtractor g, Component text, int cx, int y, int color) {

@@ -153,7 +153,7 @@ public class KeystrokesModule extends HudModule {
     }
 
     private void drawKey(GuiGraphicsExtractor g, Font font, int x, int y, int w, int h, String label, float f) {
-        g.fill(x, y, x + w, y + h, ARGB.srgbLerp(f, keyColor.get(), pressedColor.get()));
+        net.alan.gui.theme.Theme.box(g, x, y, x + w, y + h, ARGB.srgbLerp(f, net.alan.gui.theme.Theme.hud(keyColor.get()), pressedColor.get()));
         int color = ARGB.srgbLerp(f, textColor.get(), pressedTextColor.get());
         g.text(font, label, x + (w - font.width(label)) / 2, y + (h - 7) / 2, color, false);
     }

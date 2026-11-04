@@ -244,7 +244,7 @@ public class ClientSettingsScreen extends Screen {
         boolean hover = UiKit.inside(mx, my, x, y, CARD_W, CARD_H) && my >= gridTop() && my < gridBottom();
         UiKit.panel(g, x, y, CARD_W, CARD_H);
         if (hover) g.fill(x + 2, y + 2, x + CARD_W - 2, y + CARD_H - 2, 0x10FFFFFF);
-        if (m.isEnabled()) g.fill(x + 2, y + 2, x + 4, y + CARD_H - 2, UiKit.ACCENT);
+        if (m.isEnabled()) g.fill(x + 2, y + 2, x + 4, y + CARD_H - 2, UiKit.accent());
 
         Component name = Component.translatable(m.nameKey());
         g.text(font, name, x + 9, y + 7, UiKit.TEXT, true);

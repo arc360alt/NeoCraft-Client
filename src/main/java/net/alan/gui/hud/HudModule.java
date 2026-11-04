@@ -95,6 +95,9 @@ public abstract class HudModule {
     /** Draws the module at (0, 0) in local, unscaled coordinates. {@code preview} is true in the HUD editor. */
     public void render(GuiGraphicsExtractor graphics, float delta, boolean preview) {}
 
+    /** Full-screen drawing that isn't a movable widget (e.g. screen-edge warnings). Called while enabled, in world. */
+    public void renderOverlay(GuiGraphicsExtractor graphics, float delta) {}
+
     public void tick() {}
     protected void onEnable() {}
     protected void onDisable() {}

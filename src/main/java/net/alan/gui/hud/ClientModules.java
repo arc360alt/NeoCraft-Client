@@ -55,6 +55,9 @@ public final class ClientModules {
         register(new PlayerCountModule());
         register(new EntityCountModule());
         register(new SessionTimeModule());
+        register(new CombatModule());
+        register(new SessionStatsModule());
+        register(new NearbyPlayersModule());
         // Widgets
         register(new KeystrokesModule());
         register(new ArmorModule());
@@ -68,6 +71,10 @@ public final class ClientModules {
         register(new ToggleModifiersModule());
         register(new CrosshairModule());
         register(new BlockInfoModule());
+        register(new CooldownsModule());
+        register(new MinimapModule());
+        register(new SaturationModule());
+        register(new DurabilityWarningModule());
         // Vanilla HUD elements that can be moved
         register(new VanillaElements.Hotbar());
         register(new VanillaElements.Scoreboard());
@@ -78,6 +85,10 @@ public final class ClientModules {
         register(new FullbrightModule());
         register(new TimeChangerModule());
         register(new BlockOutlineModule());
+        register(new net.alan.gui.theme.ThemeModule());
+        register(new MenuAnimationsModule());
+        register(new ItemPhysicsModule());
+        register(new CombatVisualsModule());
         // Singleplayer-only gameplay helpers
         register(new VeinMinerModule());
         register(new TreeHarvesterModule());
@@ -149,7 +160,9 @@ public final class ClientModules {
         // The HUD editor draws the modules itself so they can be dragged
         if (McCompat.getScreen() instanceof HudEditorScreen) return;
         for (HudModule module : MODULES.values()) {
-            if (!module.isEnabled() || !module.hasHud() || module instanceof VanillaElementModule) continue;
+            if (!module.isEnabled()) continue;
+            if (inWorld()) module.renderOverlay(graphics, delta);
+            if (!module.hasHud() || module instanceof VanillaElementModule) continue;
             drawModule(graphics, module, delta, false);
         }
     }

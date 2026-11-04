@@ -36,6 +36,7 @@ public class ModuleSettingsScreen extends Screen {
     private List<Row> rows() {
         List<Row> rows = new ArrayList<>();
         for (Setting<?> s : module.settings()) {
+            if (!s.visible()) continue;
             rows.add(new Row(s, -1));
             if (s instanceof KeyListSetting k) {
                 for (int i = 0; i < k.entries().size(); i++) rows.add(new Row(s, i));
@@ -130,6 +131,8 @@ public class ModuleSettingsScreen extends Screen {
             UiKit.button(g, x + 22, y, 18, 18, Component.literal("‹"), mx, my, true);
             UiKit.button(g, x + 42, y, 18, 18, Component.literal("›"), mx, my, true);
             UiKit.slider(g, x + 64, y, CONTROL_W - 64, 18, c.alpha() / 255.0, mx, my);
+        } else if (s instanceof net.alan.gui.hud.setting.ActionSetting a) {
+            UiKit.button(g, x, y, CONTROL_W, 18, Component.translatable(a.buttonKey()), mx, my, true);
         } else if (s instanceof KeyListSetting k) {
             UiKit.button(g, x, y, CONTROL_W, 18, Component.translatable("sirius_ui.keystrokes.edit"), mx, my,
                     module instanceof KeystrokesModule);
@@ -172,6 +175,10 @@ public class ModuleSettingsScreen extends Screen {
                     ClientModules.save();
                     ClientSettingsScreen.click();
                 }
+            } else if (s instanceof net.alan.gui.hud.setting.ActionSetting a) {
+                ClientSettingsScreen.click();
+                ClientModules.save();
+                a.run(this);
             } else if (s instanceof KeyListSetting) {
                 if (module instanceof KeystrokesModule keystrokes) {
                     ClientSettingsScreen.click();

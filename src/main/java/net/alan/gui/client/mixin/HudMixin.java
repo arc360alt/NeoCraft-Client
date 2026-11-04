@@ -75,6 +75,13 @@ public abstract class HudMixin {
         ci.cancel();
     }
 
+    @Inject(method = "extractFood", at = @At("TAIL"))
+    private void sirius$saturation(GuiGraphicsExtractor graphics, net.minecraft.world.entity.player.Player player, int top, int xRight, CallbackInfo ci) {
+        if (ClientModules.active("saturation")) {
+            ClientModules.<net.alan.gui.hud.module.SaturationModule>get("saturation").drawOnFoodBar(graphics, player, top, xRight);
+        }
+    }
+
     @Inject(method = "extractEffects", at = @At("HEAD"), cancellable = true)
     private void sirius$hideVanillaEffects(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         if (ClientModules.active("potions") && ClientModules.<PotionsModule>get("potions").hideVanilla.get()) {

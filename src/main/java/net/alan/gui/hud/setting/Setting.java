@@ -22,6 +22,11 @@ public abstract class Setting<T> {
     public void set(T value) { this.value = value; }
     public void reset() { this.value = defaultValue; }
 
+    protected T defaults() { return defaultValue; }
+
+    /** Listed in the module settings screen. */
+    public boolean visible() { return true; }
+
     public abstract JsonElement toJson();
     public abstract void fromJson(JsonElement json);
 }

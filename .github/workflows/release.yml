@@ -1,0 +1,118 @@
+# Builds the mod for every supported Minecraft version and publishes the jars as a GitHub release.
+#
+# Two ways to run it:
+#   1. Push a version tag:   git tag v0.6.0 && git push origin v0.6.0
+#      The tag (without the "v") becomes the mod version in the jars.
+#   2. Actions tab -> "Build & Release" -> "Run workflow". Leave the version empty to use
+#      mod_version from gradle.properties.
+#
+# Uses only the built-in GITHUB_TOKEN (no secrets to set up).
+name: Build & Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release (e.g. 0.6.0). Empty = mod_version from gradle.properties"
+        required: false
+        default: ""
+      prerelease:
+        description: "Mark as a pre-release"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write # create the release and its tag, upload the jars
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Work out the version
+        id: version
+        shell: bash
+        run: |
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          elif [[ -n "${{ inputs.version }}" ]]; then
+            VERSION="${{ inputs.version }}"
+            VERSION="${VERSION#v}"
+          else
+            VERSION="$(grep -E '^mod_version=' gradle.properties | cut -d= -f2 | tr -d '[:space:]')"
+          fi
+          if [[ -z "$VERSION" ]]; then
+            echo "Could not work out a version" >&2
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Releasing $VERSION"
+
+      - name: Build all Minecraft versions
+        run: ./gradlew chiseledBuild -Pmod_version=${{ steps.version.outputs.version }} --stacktrace
+
+      - name: Collect jars
+        shell: bash
+        run: |
+          mkdir -p release
+          # The mod jars only; the -sources jars aren't useful for players
+          find versions -path '*/build/libs/*.jar' ! -name '*-sources.jar' -exec cp {} release/ \;
+          ls -l release
+          if [[ -z "$(ls -A release)" ]]; then
+            echo "No jars were built" >&2
+            exit 1
+          fi
+
+      - name: Publish the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          {
+            echo "## Downloads"
+            echo
+            echo "Pick the jar for your Minecraft version and put it in your \`mods\` folder (needs Fabric Loader and Fabric API):"
+            echo
+            for jar in release/*.jar; do
+              name="$(basename "$jar")"
+              mc="${name##*+}"; mc="${mc%.jar}"
+              echo "- **Minecraft ${mc}.x**: \`${name}\`"
+            done
+          } > notes.md
+
+          flags=()
+          [[ "$PRERELEASE" == "true" ]] && flags+=(--prerelease)
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists, replacing its jars"
+            gh release upload "$TAG" release/*.jar --clobber
+          else
+            gh release create "$TAG" release/*.jar \
+              --title "NeoCraft UI $VERSION" \
+              --notes-file notes.md \
+              --generate-notes \
+              --target "$GITHUB_SHA" \
+              "${flags[@]}"
+          fi

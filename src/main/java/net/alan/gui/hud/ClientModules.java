@@ -75,6 +75,7 @@ public final class ClientModules {
         register(new MinimapModule());
         register(new SaturationModule());
         register(new DurabilityWarningModule());
+        register(new FrameGraphModule());
         // Vanilla HUD elements that can be moved
         register(new VanillaElements.Hotbar());
         register(new VanillaElements.Scoreboard());
@@ -89,6 +90,11 @@ public final class ClientModules {
         register(new MenuAnimationsModule());
         register(new ItemPhysicsModule());
         register(new CombatVisualsModule());
+        register(new WaypointsModule());
+        register(new ChatModule());
+        register(new InventorySearchModule());
+        register(new VisualTweaksModule());
+        register(new EntityCullingModule());
         // Singleplayer-only gameplay helpers
         register(new VeinMinerModule());
         register(new TreeHarvesterModule());

@@ -33,6 +33,7 @@ public class MainClient implements ClientModInitializer {
         ClientModules.init();
         net.alan.gui.hud.BlockHarvester.register();
         net.alan.gui.hud.SessionTracker.register();
+        net.alan.gui.hud.FurnaceTracker.register();
         registerKeys();
         ClientTickEvents.START_CLIENT_TICK.register(client -> net.alan.gui.util.ClientTasks.run());
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
@@ -46,6 +47,12 @@ public class MainClient implements ClientModInitializer {
             while (editHudKey.consumeClick()) {
                 if (McCompat.getScreen() == null) McCompat.setScreen(new HudEditorScreen(null));
             }
+            while (net.alan.gui.hud.module.WaypointsModule.addKey.consumeClick()) {
+                if (McCompat.getScreen() == null && ClientModules.active("waypoints")) net.alan.gui.hud.module.WaypointsModule.addHere();
+            }
+            while (net.alan.gui.hud.module.WaypointsModule.listKey.consumeClick()) {
+                if (McCompat.getScreen() == null) McCompat.setScreen(new net.alan.gui.hud.screen.WaypointsScreen(null));
+            }
         });
         LOGGER.info("SIRIUS Ui loaded " + Main.MOD_ID + " by " + Main.AUTHOR);
     }
@@ -58,5 +65,9 @@ public class MainClient implements ClientModInitializer {
                 new KeyMapping("key.sirius_ui.edit_hud", InputConstants.UNKNOWN.getValue(), category));
         ZoomModule.key = KeyMappingHelper.registerKeyMapping(
                 new KeyMapping("key.sirius_ui.zoom", InputConstants.KEY_C, category));
+        net.alan.gui.hud.module.WaypointsModule.addKey = KeyMappingHelper.registerKeyMapping(
+                new KeyMapping("key.sirius_ui.waypoint_add", InputConstants.KEY_B, category));
+        net.alan.gui.hud.module.WaypointsModule.listKey = KeyMappingHelper.registerKeyMapping(
+                new KeyMapping("key.sirius_ui.waypoint_list", InputConstants.KEY_N, category));
     }
 }

@@ -86,10 +86,19 @@ public class PackListWidget extends BaseWidget {
         public final int width;
         public final int height;
         public final Set<String> showWhen;
+        /** Built-in pixel icon name (see {@link ListIcons}); used when no texture is set. Takes priority over text. */
+        public final String icon;
 
         public ListButtonConfig(TextureSet texture, String text, String textKey,
                                 String textColor, String highlightedTextColor, boolean textShadow,
                                 int width, int height, Set<String> showWhen) {
+            this(texture, text, textKey, textColor, highlightedTextColor, textShadow, width, height, showWhen, null);
+        }
+
+        public ListButtonConfig(TextureSet texture, String text, String textKey,
+                                String textColor, String highlightedTextColor, boolean textShadow,
+                                int width, int height, Set<String> showWhen, String icon) {
+            this.icon = icon;
             this.texture = texture;
             this.text = text;
             this.textKey = textKey;
@@ -109,24 +118,24 @@ public class PackListWidget extends BaseWidget {
         }
 
         public static final ListButtonConfig DEFAULT_ACTIVATE = new ListButtonConfig(
-            null, "+", null, "0xFFFFFFFF", "0xCC55FF55", false,
-            16, 16, Set.of("hovered", "selected")
+            null, null, null, "0xFFFFFFFF", "0xCC55FF55", false,
+            16, 16, Set.of("hovered", "selected"), "check"
         );
         public static final ListButtonConfig DEFAULT_DEACTIVATE = new ListButtonConfig(
-            null, "x", null, "0xFFFFFFFF", "0xCCFF5555", false,
-            16, 16, Set.of("hovered", "selected")
+            null, null, null, "0xFFFFFFFF", "0xCCFF5555", false,
+            16, 16, Set.of("hovered", "selected"), "cross"
         );
         public static final ListButtonConfig DEFAULT_REQUIRED = new ListButtonConfig(
-            null, "!", null, "0xCCAAAAAA", "0xCCAAAAAA", false,
-            16, 16, Set.of("always")
+            null, null, null, "0xCCAAAAAA", "0xCCAAAAAA", false,
+            16, 16, Set.of("always"), "lock"
         );
         public static final ListButtonConfig DEFAULT_MOVE_UP = new ListButtonConfig(
-            null, "\u2191", null, "0xCC888888", "0xCCFFFFFF", false,
-            16, 8, Set.of("hovered", "selected")
+            null, null, null, "0xCC888888", "0xCCFFFFFF", false,
+            16, 8, Set.of("hovered", "selected"), "arrow_up"
         );
         public static final ListButtonConfig DEFAULT_MOVE_DOWN = new ListButtonConfig(
-            null, "\u2193", null, "0xCC888888", "0xCCFFFFFF", false,
-            16, 8, Set.of("hovered", "selected")
+            null, null, null, "0xCC888888", "0xCCFFFFFF", false,
+            16, 8, Set.of("hovered", "selected"), "arrow_down"
         );
     }
 
@@ -562,6 +571,10 @@ public class PackListWidget extends BaseWidget {
         if (texPath != null && !texPath.isEmpty()) {
             Identifier tex = Identifier.parse(texPath);
             graphics.blit(RenderPipelines.GUI_TEXTURED, tex, btnX, btnY, 0, 0, btnW, btnH, btnW, btnH);
+        } else if (btn.icon != null && ListIcons.has(btn.icon)) {
+            String colorStr = hovered && btn.highlightedTextColor != null
+                ? btn.highlightedTextColor : btn.textColor;
+            ListIcons.draw(graphics, btn.icon, btnX, btnY, btnW, btnH, parseColor(colorStr), btn.textShadow);
         } else {
             String displayText = null;
             if (btn.textKey != null && !btn.textKey.isEmpty()) {

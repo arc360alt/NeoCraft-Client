@@ -99,6 +99,14 @@ public final class McCompat {
         //?}
     }
 
+    public static net.minecraft.client.Camera mainCamera() {
+        //? if >=26.2 {
+        /*return Minecraft.getInstance().gameRenderer.mainCamera();
+        *///?} else {
+        return Minecraft.getInstance().gameRenderer.getMainCamera();
+        //?}
+    }
+
     /** The screen the pause menu uses for opening the world to other players. */
     public static Screen shareWorldScreen(Screen parent) {
         //? if >=26.3 {

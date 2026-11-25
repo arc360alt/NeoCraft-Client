@@ -1150,8 +1150,12 @@ public class WidgetFactory {
             }
         }
 
+        // "icon": built-in pixel icon. If the JSON gives text but no icon, don't inherit the default icon.
+        String icon = obj.has("icon") ? obj.get("icon").getAsString()
+            : (text == null && textKey == null ? defaultCfg.icon : null);
+
         return new PackListWidget.ListButtonConfig(texture, text, textKey,
-            textColor, highlightedTextColor, textShadow, width, height, showWhen);
+            textColor, highlightedTextColor, textShadow, width, height, showWhen, icon);
     }
 
     private static PackListWidget.LayoutConfig parseLayoutConfig(JsonObject json) {

@@ -82,26 +82,26 @@
             "right_padding": 20,
             "activate": {
               "size": 16, "show_when": ["hovered", "selected"],
-              "text": { "text": "✓", "color": "0xFFFFFFFF", "highlighted_color": "0xCC55FF55" }
+              "icon": "check", "text": { "color": "0xFFFFFFFF", "highlighted_color": "0xCC55FF55" }
             },
             "deactivate": {
               "size": 16, "show_when": ["hovered", "selected"],
-              "text": { "text": "✕", "color": "0xFFFFFFFF", "highlighted_color": "0xCCFF5555" }
+              "icon": "cross", "text": { "color": "0xFFFFFFFF", "highlighted_color": "0xCCFF5555" }
             },
             "required": {
               "size": 16, "show_when": ["always"],
-              "text": { "text": "!", "color": "0xCCAAAAAA" }
+              "icon": "lock", "text": { "color": "0xCCAAAAAA" }
             }
           },
           "move": {
             "gap": 20,
             "up": {
               "size": { "width": 16, "height": 8 }, "show_when": ["hovered", "selected"],
-              "text": { "text": "▲", "color": "0xCC888888", "highlighted_color": "0xCCFFFFFF" }
+              "icon": "arrow_up", "text": { "color": "0xCC888888", "highlighted_color": "0xCCFFFFFF" }
             },
             "down": {
               "size": { "width": 16, "height": 8 }, "show_when": ["hovered", "selected"],
-              "text": { "text": "▼", "color": "0xCC888888", "highlighted_color": "0xCCFFFFFF" }
+              "icon": "arrow_down", "text": { "color": "0xCC888888", "highlighted_color": "0xCCFFFFFF" }
             }
           },
           "scrollbar": { "width": 4, "color": "0x44FFFFFF", "min_height": 16, "padding": 2 },
@@ -129,26 +129,26 @@
             "right_padding": 20,
             "activate": {
               "size": 16, "show_when": ["hovered", "selected"],
-              "text": { "text": "✓", "color": "0xFFFFFFFF", "highlighted_color": "0xCC55FF55" }
+              "icon": "check", "text": { "color": "0xFFFFFFFF", "highlighted_color": "0xCC55FF55" }
             },
             "deactivate": {
               "size": 16, "show_when": ["hovered", "selected"],
-              "text": { "text": "✕", "color": "0xFFFFFFFF", "highlighted_color": "0xCCFF5555" }
+              "icon": "cross", "text": { "color": "0xFFFFFFFF", "highlighted_color": "0xCCFF5555" }
             },
             "required": {
               "size": 16, "show_when": ["always"],
-              "text": { "text": "!", "color": "0xCCAAAAAA" }
+              "icon": "lock", "text": { "color": "0xCCAAAAAA" }
             }
           },
           "move": {
             "gap": 20,
             "up": {
               "size": { "width": 16, "height": 8 }, "show_when": ["hovered", "selected"],
-              "text": { "text": "▲", "color": "0xCC888888", "highlighted_color": "0xCCFFFFFF" }
+              "icon": "arrow_up", "text": { "color": "0xCC888888", "highlighted_color": "0xCCFFFFFF" }
             },
             "down": {
               "size": { "width": 16, "height": 8 }, "show_when": ["hovered", "selected"],
-              "text": { "text": "▼", "color": "0xCC888888", "highlighted_color": "0xCCFFFFFF" }
+              "icon": "arrow_down", "text": { "color": "0xCC888888", "highlighted_color": "0xCCFFFFFF" }
             }
           },
           "scrollbar": { "width": 4, "color": "0x44FFFFFF", "min_height": 16, "padding": 2 },

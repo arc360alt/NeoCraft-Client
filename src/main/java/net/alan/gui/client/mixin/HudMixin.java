@@ -27,6 +27,15 @@ public abstract class HudMixin {
         ClientModules.render(graphics, deltaTracker.getGameTimeDeltaPartialTick(false));
     }
 
+    /** Chat module: keep the chat when leaving a world or server instead of clearing it. */
+    @com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "onDisconnected", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/components/ChatComponent;clearMessages(Z)V"))
+    private void sirius$keepChat(net.minecraft.client.gui.components.ChatComponent chat, boolean clearSent,
+                                 com.llamalad7.mixinextras.injector.wrapoperation.Operation<Void> original) {
+        if (ClientModules.active("chat") && ClientModules.<net.alan.gui.hud.module.ChatModule>get("chat").keepHistory.get()) return;
+        original.call(chat, clearSent);
+    }
+
     // ---- movable vanilla elements ----
 
     private static void sirius$push(String id, GuiGraphicsExtractor graphics, CallbackInfo ci) {

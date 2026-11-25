@@ -12,6 +12,19 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** While zooming, the scroll wheel changes the zoom level instead of the selected hotbar slot. */
 @Mixin(MouseHandler.class)
 public abstract class MouseHandlerMixin {
+    @org.spongepowered.asm.mixin.Shadow private double accumulatedDX;
+    @org.spongepowered.asm.mixin.Shadow private double accumulatedDY;
+
+    /** Zoom: slower mouse while zoomed in, in proportion to the zoom. */
+    @Inject(method = "turnPlayer", at = @At("HEAD"))
+    private void sirius$zoomSensitivity(double movementTime, CallbackInfo ci) {
+        if (!ClientModules.active("zoom")) return;
+        double scale = ClientModules.<ZoomModule>get("zoom").sensitivityScale();
+        if (scale == 1.0) return;
+        accumulatedDX *= scale;
+        accumulatedDY *= scale;
+    }
+
     @Inject(method = "onScroll", at = @At("HEAD"), cancellable = true)
     private void sirius$scrollZoom(long window, double xOffset, double yOffset, CallbackInfo ci) {
         if (McCompat.getScreen() != null || !ClientModules.active("zoom")) return;

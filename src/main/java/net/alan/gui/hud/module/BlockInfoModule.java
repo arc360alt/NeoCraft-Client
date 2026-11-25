@@ -1,5 +1,6 @@
 package net.alan.gui.hud.module;
 
+import net.alan.gui.hud.FurnaceTracker;
 import net.alan.gui.hud.HudModule;
 import net.alan.gui.hud.setting.BooleanSetting;
 import net.alan.gui.hud.setting.NumberSetting;
@@ -16,6 +17,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.AbstractFurnaceBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -51,6 +53,10 @@ public class BlockInfoModule extends HudModule {
     private final BooleanSetting showEntities = add(new BooleanSetting("show_entities", "sirius_ui.setting.show_entities", true));
     private final BooleanSetting showHealth = add(new BooleanSetting("show_health", "sirius_ui.setting.show_health", true));
     private final NumberSetting entityRange = add(new NumberSetting("entity_range", "sirius_ui.setting.entity_range", 16, 3, 64, 1));
+    private final BooleanSetting showArmor = add(new BooleanSetting("show_armor", "sirius_ui.setting.show_target_armor", true));
+    private final BooleanSetting showLastHit = add(new BooleanSetting("show_last_hit", "sirius_ui.setting.show_last_hit", true));
+    private final NumberSetting lastHitSeconds = add(new NumberSetting("last_hit_seconds", "sirius_ui.setting.last_hit_seconds", 5, 1, 30, 1));
+    private final BooleanSetting showFurnace = add(new BooleanSetting("show_furnace", "sirius_ui.setting.show_furnace", true));
     private final BoxStyle style = new BoxStyle(this, this::add);
 
     // Tool list only changes with the target, so it isn't rebuilt every frame
@@ -67,9 +73,16 @@ public class BlockInfoModule extends HudModule {
         if (showEntities.get()) {
             Entity target = targetedEntity(mc, delta);
             if (target != null) {
-                renderEntity(g, mc, target);
+                renderEntity(g, mc, target, false);
                 return;
             }
+        }
+        // Nothing under the crosshair: keep showing the mob you just hit for a few seconds
+        Entity lastHit = recentTarget(mc);
+        boolean lookingAtBlock = mc.hitResult != null && mc.hitResult.getType() == HitResult.Type.BLOCK;
+        if (lastHit != null && !lookingAtBlock) {
+            renderEntity(g, mc, lastHit, true);
+            return;
         }
         BlockState state = null;
         BlockPos pos = null;
@@ -118,8 +131,17 @@ public class BlockInfoModule extends HudModule {
         int textH = lines * 10;
         int iconH = 18;
         int headH = Math.max(iconH, textH);
-        width = Math.max(textX + textW, PAD + toolRowW) + PAD;
-        height = PAD + headH + (toolRow ? 18 + 2 : 0) + PAD - 1;
+        // Furnace, smoker, blast furnace: what is cooking and how long is left
+        FurnaceTracker.Snapshot furnace = null;
+        boolean furnaceRow = false;
+        if (showFurnace.get() && state.getBlock() instanceof AbstractFurnaceBlock) {
+            furnaceRow = true;
+            if (pos != null) furnace = FurnaceTracker.get(pos);
+        }
+        Component furnaceText = furnaceRow ? furnaceStatus(mc, state, furnace) : Component.empty();
+        int furnaceW = furnaceRow ? (furnace != null ? 18 + 4 + 34 + 4 + 18 + 8 + 12 + 4 : 0) + font.width(furnaceText) : 0;
+        width = Math.max(Math.max(textX + textW, PAD + toolRowW), PAD + furnaceW) + PAD;
+        height = PAD + headH + (toolRow ? 18 + 2 : 0) + (furnaceRow ? 20 : 0) + PAD - 1;
 
         // ---- draw ----
         style.box(g, 0, 0, width, height);
@@ -156,6 +178,91 @@ public class BlockInfoModule extends HudModule {
                 g.text(font, canHarvest ? "✔" : "✘", x + 18, y + 5, canHarvest ? OK : BAD, true);
             }
         }
+        if (furnaceRow) {
+            int y = PAD + headH + 2 + (toolRow ? 20 : 0);
+            g.fill(PAD, y - 1, width - PAD, y, 0x22FFFFFF);
+            drawFurnace(g, font, mc, state, furnace, PAD, y + 1, furnaceText);
+        }
+    }
+
+    // ---- furnaces ----
+
+    /**
+     * {lit time, cook progress, items left in the input}, moved on by the time since the reading
+     * (on servers the reading is from when the furnace was last opened, so this is an estimate).
+     */
+    private static int[] furnaceTimes(Minecraft mc, BlockState state, FurnaceTracker.Snapshot f) {
+        int lit = f.litTime(), cook = f.cookProgress(), input = f.input().getCount();
+        if (!FurnaceTracker.isLive() && mc.level != null) {
+            long elapsed = Math.max(0, mc.level.getGameTime() - f.gameTime());
+            boolean burning = state.hasProperty(AbstractFurnaceBlock.LIT) && state.getValue(AbstractFurnaceBlock.LIT);
+            lit = (int) Math.max(0, lit - elapsed);
+            if (burning && input > 0 && f.cookTotal() > 0) {
+                long raw = cook + elapsed;
+                input = (int) Math.max(0, input - raw / f.cookTotal());
+                cook = input > 0 ? (int) (raw % f.cookTotal()) : 0;
+            }
+        }
+        return new int[]{lit, cook, input};
+    }
+
+    private static Component furnaceStatus(Minecraft mc, BlockState state, FurnaceTracker.Snapshot f) {
+        if (f == null) return Component.translatable("sirius_ui.block_info.furnace_unknown");
+        boolean burning = state.hasProperty(AbstractFurnaceBlock.LIT) && state.getValue(AbstractFurnaceBlock.LIT);
+        if (!burning || f.input().isEmpty() || f.cookTotal() <= 0) return Component.translatable("sirius_ui.block_info.furnace_idle");
+        int[] t = furnaceTimes(mc, state, f);
+        if (t[2] <= 0) return Component.translatable("sirius_ui.block_info.furnace_idle");
+        int left = Math.max(0, f.cookTotal() - t[1]);
+        // The current item plus every one still waiting in the input slot
+        int total = left + (t[2] - 1) * f.cookTotal();
+        String time = formatTicks(total);
+        return Component.translatable(FurnaceTracker.isLive() ? "sirius_ui.block_info.furnace_left" : "sirius_ui.block_info.furnace_left_estimate", time);
+    }
+
+    private static String formatTicks(int ticks) {
+        int seconds = (ticks + 19) / 20;
+        return seconds >= 60 ? seconds / 60 + "m " + seconds % 60 + "s" : seconds + "s";
+    }
+
+    private void drawFurnace(GuiGraphicsExtractor g, Font font, Minecraft mc, BlockState state, FurnaceTracker.Snapshot f,
+                             int x, int y, Component status) {
+        if (f == null) {
+            g.text(font, status, x, y + 5, 0xFF8A93A3, true);
+            return;
+        }
+        int[] t = furnaceTimes(mc, state, f);
+        // input -> progress -> output
+        ItemStack input = t[2] > 0 ? f.input().copyWithCount(t[2]) : ItemStack.EMPTY;
+        if (input.isEmpty()) g.fill(x + 3, y + 3, x + 13, y + 13, 0x33FFFFFF); else g.item(input, x, y);
+        g.itemDecorations(font, input, x, y);
+        int bx = x + 22, by = y + 6;
+        float progress = f.cookTotal() > 0 && !input.isEmpty() ? Math.min(1, t[1] / (float) f.cookTotal()) : 0;
+        g.fill(bx, by, bx + 34, by + 5, 0xFF000000);
+        g.fill(bx + 1, by + 1, bx + 33, by + 4, 0xFF303540);
+        int filled = Math.round(32 * progress);
+        if (filled > 0) g.fill(bx + 1, by + 1, bx + 1 + filled, by + 4, 0xFFE0E4EA);
+        int ox = bx + 38;
+        if (f.output().isEmpty()) g.fill(ox + 3, y + 3, ox + 13, y + 13, 0x33FFFFFF); else g.item(f.output(), ox, y);
+        g.itemDecorations(font, f.output(), ox, y);
+        // Flame: how much of the current fuel is left
+        int fx = ox + 18 + 8;
+        float fuel = f.litDuration() > 0 ? Math.min(1, t[0] / (float) f.litDuration()) : 0;
+        g.fill(fx, y + 2, fx + 8, y + 14, 0xFF000000);
+        g.fill(fx + 1, y + 3, fx + 7, y + 13, 0xFF303540);
+        int flame = Math.round(10 * fuel);
+        if (flame > 0) g.fill(fx + 1, y + 13 - flame, fx + 7, y + 13, 0xFFFF9A3D);
+        g.text(font, status, fx + 12, y + 5, progress > 0 ? 0xFFE0E4EA : 0xFF8A93A3, true);
+    }
+
+    /** The mob you hit last, while it is alive, nearby and was hit within the configured time. */
+    private Entity recentTarget(Minecraft mc) {
+        if (!showLastHit.get() || mc.level == null || mc.player == null) return null;
+        Entity e = net.alan.gui.hud.SessionTracker.lastTarget();
+        if (e == null || e.isRemoved() || e.level() != mc.level) return null;
+        if (e instanceof LivingEntity l && l.isDeadOrDying()) return null;
+        if (System.currentTimeMillis() - net.alan.gui.hud.SessionTracker.lastTargetTime() > lastHitSeconds.get() * 1000) return null;
+        if (e.distanceToSqr(mc.player) > 64 * 64) return null;
+        return e;
     }
 
     /**
@@ -177,7 +284,7 @@ public class BlockInfoModule extends HudModule {
         return hit != null ? hit.getEntity() : null;
     }
 
-    private void renderEntity(GuiGraphicsExtractor g, Minecraft mc, Entity entity) {
+    private void renderEntity(GuiGraphicsExtractor g, Minecraft mc, Entity entity, boolean lastHit) {
         Font font = mc.font;
         ItemStack icon = SpawnEggItem.byId(entity.getType()).map(h -> new ItemStack(h.value())).orElse(ItemStack.EMPTY);
         if (icon.isEmpty()) {
@@ -197,12 +304,16 @@ public class BlockInfoModule extends HudModule {
             healthText = "❤ " + formatHp(health) + " / " + formatHp(max);
             float absorption = living.getAbsorptionAmount();
             if (absorption > 0) healthText += " +" + formatHp(absorption);
+            if (showArmor.get() && living.getArmorValue() > 0) {
+                healthText += "  " + Component.translatable("sirius_ui.block_info.armor", living.getArmorValue()).getString();
+            }
         }
+        Component tag = lastHit ? Component.translatable("sirius_ui.block_info.last_hit") : null;
 
         // ---- measure ----
         int textX = icon.isEmpty() ? PAD : PAD + 20;
         int lines = 1 + (showId.get() ? 1 : 0);
-        int textW = font.width(name);
+        int textW = font.width(name) + (tag != null ? 6 + font.width(tag) : 0);
         if (showId.get()) textW = Math.max(textW, font.width(id));
         int textH = lines * 10;
         int headH = Math.max(icon.isEmpty() ? 0 : 18, textH);
@@ -216,6 +327,7 @@ public class BlockInfoModule extends HudModule {
         if (!icon.isEmpty()) g.item(icon, PAD, PAD + (headH - 16) / 2);
         int ty = PAD + (headH - textH) / 2 + 1;
         g.text(font, name, textX, ty, style.textColor.get(), true);
+        if (tag != null) g.text(font, tag, textX + font.width(name) + 6, ty, 0xFF8A93A3, true);
         if (showId.get()) g.text(font, id, textX, ty + 10, 0xFF8A93A3, true);
 
         if (healthRow) {

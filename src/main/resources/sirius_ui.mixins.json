@@ -6,9 +6,12 @@
   "client": [
     "AbstractContainerScreenAccessor",
     "AbstractContainerScreenMixin",
+    "AbstractFurnaceBlockEntityAccessor",
+    "AbstractFurnaceMenuAccessor",
     "AbstractFurnaceScreenMixin",
     "BlockOutlineMixin",
     "CameraMixin",
+    "ChatComponentMixin",
     "ChatScreenMixin",
     "ClientLevelMixin",
     "ClockMixin",
@@ -18,13 +21,16 @@
     "CreateWorldScreenMixin",
     "DamageTiltMixin",
     "DeathScreenMixin",
+    "EntityCullingMixin",
     "FireOverlayMixin",
     "GenericMessageScreenMixin",
     "GuiGraphicsThemeMixin",
+    "HeldItemMixin",
     "HudMixin",
     "InBedChatScreenMixin",
     "IntegratedServerMixin",
     "InventoryScreenMixin",
+    "InventorySearchMixin",
     "ItemEntityRendererMixin",
     "JoinMultiplayerScreenAccessor",
     "KeyMappingMixin",
@@ -44,7 +50,9 @@
     "SoundManagerMixin",
     "SoundManagerPreparationsAccessor",
     "TextureAtlasMixin",
-    "TitleScreenMixin"
+    "TitleScreenMixin",
+    "WaterFogMixin",
+    "WaterOverlayMixin"
   ],
   "injectors": {
     "defaultRequire": 1

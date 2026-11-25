@@ -204,7 +204,25 @@ public class MinimapModule extends HudModule {
                 g.fill(Math.round(ex) - 1, Math.round(ez) - 1, Math.round(ex) + 1, Math.round(ez) + 1, color);
             }
         }
+        drawWaypoints(g, mc, player, step, offX, offZ);
         g.pose().popMatrix();
+    }
+
+    /** Waypoint diamonds; ones beyond the map's range sit on its edge, pointing the way. */
+    private void drawWaypoints(GuiGraphicsExtractor g, Minecraft mc, LocalPlayer player, int step, double offX, double offZ) {
+        if (!net.alan.gui.hud.ClientModules.active("waypoints")) return;
+        WaypointsModule module = net.alan.gui.hud.ClientModules.get("waypoints");
+        if (!module.onMinimap.get()) return;
+        double edge = VIEW / 2.0 - 4;
+        for (net.alan.gui.hud.waypoint.Waypoint w : net.alan.gui.hud.waypoint.WaypointStore.inDimension()) {
+            double mx = (w.x + 0.5 - player.getX()) / step, mz = (w.z + 0.5 - player.getZ()) / step;
+            double len = Math.sqrt(mx * mx + mz * mz);
+            if (len > edge) {
+                mx *= edge / len;
+                mz *= edge / len;
+            }
+            WaypointsModule.smallDiamond(g, (int) Math.round(mx + offX), (int) Math.round(mz + offZ), w.color);
+        }
     }
 
     private void drawPlayerMarkers(GuiGraphicsExtractor g, Minecraft mc, LocalPlayer player, float yaw, int s, int half, boolean showCoords) {

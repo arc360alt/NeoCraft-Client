@@ -56,6 +56,10 @@ public final class SessionTracker {
         lastTargetTime = now;
     }
 
+    /** The entity you hit most recently (may be dead or gone), and when, in System.currentTimeMillis(). */
+    public static Entity lastTarget() { return lastTarget; }
+    public static long lastTargetTime() { return lastTargetTime; }
+
     private static double clamp(double v, double lo, double hi) { return Math.max(lo, Math.min(hi, v)); }
 
     private static void tick(Minecraft mc) {

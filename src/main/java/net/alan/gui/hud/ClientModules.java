@@ -76,6 +76,8 @@ public final class ClientModules {
         register(new SaturationModule());
         register(new DurabilityWarningModule());
         register(new FrameGraphModule());
+        // Only exists with Serene Seasons installed; the module and its compat class aren't loaded otherwise
+        if (net.alan.gui.compat.SereneSeasonsCompat.isLoaded()) register(new SeasonsModule());
         // Vanilla HUD elements that can be moved
         register(new VanillaElements.Hotbar());
         register(new VanillaElements.Scoreboard());

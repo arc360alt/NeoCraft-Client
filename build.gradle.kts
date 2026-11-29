@@ -36,7 +36,13 @@ dependencies {
 
     // Mods this one integrates with, so runClient can test those integrations. Only on the dev
     // runtime classpath: not compiled against, not bundled and not written into published metadata.
+    // Serene Seasons, for the optional Seasons module: compiled against its 26.1.2 build (the API every
+    // build shares), never bundled. The module only loads when the mod is installed.
+    compileOnly("maven.modrinth:serene-seasons:${project.property("compile.serene_seasons")}")
+
     if (minecraftVersion == "26.3") {
+        localRuntime("maven.modrinth:serene-seasons:${project.property("test.serene_seasons")}")
+        localRuntime("maven.modrinth:glitchcore:${project.property("test.glitchcore")}")
         localRuntime("maven.modrinth:modmenu:${project.property("test.modmenu")}")
         localRuntime("maven.modrinth:sodium:${project.property("test.sodium")}")
         localRuntime("maven.modrinth:sodium-extra:${project.property("test.sodium_extra")}")

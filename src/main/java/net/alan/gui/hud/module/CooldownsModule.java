@@ -52,7 +52,7 @@ public class CooldownsModule extends HudModule {
     @Override
     public void render(GuiGraphicsExtractor g, float delta, boolean preview) {
         List<Entry> list = entries(delta);
-        if (list.isEmpty() && preview) {
+        if (list.isEmpty() && preview && itemsReady()) {
             list = List.of(new Entry(new ItemStack(Items.ENDER_PEARL), 0.6F), new Entry(new ItemStack(Items.SHIELD), 0.3F));
         }
         boolean vertical = layout.is("vertical");

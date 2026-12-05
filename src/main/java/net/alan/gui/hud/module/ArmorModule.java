@@ -37,7 +37,7 @@ public class ArmorModule extends HudModule {
             if (held.get()) items.add(p.getOffhandItem());
             items.removeIf(ItemStack::isEmpty);
         }
-        if (items.isEmpty() && preview) {
+        if (items.isEmpty() && preview && itemsReady()) {
             items = List.of(new ItemStack(Items.DIAMOND_HELMET), new ItemStack(Items.DIAMOND_CHESTPLATE),
                     new ItemStack(Items.DIAMOND_LEGGINGS), new ItemStack(Items.DIAMOND_BOOTS));
         }

@@ -18,6 +18,24 @@ import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.AbstractFurnaceBlock;
+import net.minecraft.world.level.block.AttachedStemBlock;
+import net.minecraft.world.level.block.BambooStalkBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.BonemealableBlock;
+import net.minecraft.world.level.block.CactusBlock;
+import net.minecraft.world.level.block.ChorusFlowerBlock;
+import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.GrowingPlantBlock;
+import net.minecraft.world.level.block.NetherWartBlock;
+import net.minecraft.world.level.block.SaplingBlock;
+import net.minecraft.world.level.block.SugarCaneBlock;
+import net.minecraft.world.level.block.SweetBerryBushBlock;
+import net.minecraft.world.level.block.VegetationBlock;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.ComparatorMode;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -50,6 +68,8 @@ public class BlockInfoModule extends HudModule {
     private final BooleanSetting showId = add(new BooleanSetting("show_id", "sirius_ui.setting.show_id", true));
     private final BooleanSetting showTools = add(new BooleanSetting("show_tools", "sirius_ui.setting.show_tools", true));
     private final BooleanSetting showHarvest = add(new BooleanSetting("show_harvest", "sirius_ui.setting.show_harvest", true));
+    private final BooleanSetting showGrowth = add(new BooleanSetting("show_growth", "sirius_ui.setting.show_growth", true));
+    private final BooleanSetting showDetails = add(new BooleanSetting("show_details", "sirius_ui.setting.show_block_details", true));
     private final BooleanSetting showEntities = add(new BooleanSetting("show_entities", "sirius_ui.setting.show_entities", true));
     private final BooleanSetting showHealth = add(new BooleanSetting("show_health", "sirius_ui.setting.show_health", true));
     private final NumberSetting entityRange = add(new NumberSetting("entity_range", "sirius_ui.setting.entity_range", 16, 3, 64, 1));
@@ -58,6 +78,12 @@ public class BlockInfoModule extends HudModule {
     private final NumberSetting lastHitSeconds = add(new NumberSetting("last_hit_seconds", "sirius_ui.setting.last_hit_seconds", 5, 1, 30, 1));
     private final BooleanSetting showFurnace = add(new BooleanSetting("show_furnace", "sirius_ui.setting.show_furnace", true));
     private final BoxStyle style = new BoxStyle(this, this::add);
+
+    /** One extra line about the block: text, and a progress bar in front of it when progress >= 0. */
+    private record Detail(Component text, float progress, int color) {}
+
+    private static final int DETAIL_H = 11;
+    private static final int BAR_W = 50;
 
     // Tool list only changes with the target, so it isn't rebuilt every frame
     private BlockState cachedState;
@@ -101,7 +127,7 @@ public class BlockInfoModule extends HudModule {
 
         Font font = mc.font;
         ItemStack icon = pos != null ? state.getCloneItemStack(mc.level, pos, false) : ItemStack.EMPTY;
-        if (icon.isEmpty()) icon = new ItemStack(state.getBlock().asItem());
+        if (icon.isEmpty()) icon = stack(state.getBlock().asItem());
 
         Component name = state.getBlock().getName();
         String id = BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
@@ -131,6 +157,11 @@ public class BlockInfoModule extends HudModule {
         int textH = lines * 10;
         int iconH = 18;
         int headH = Math.max(iconH, textH);
+        // Growth of crops and other block-specific state (honey level, redstone power, note, ...)
+        List<Detail> details = details(state);
+        int detailsH = details.isEmpty() ? 0 : details.size() * DETAIL_H + 2;
+        int detailsW = 0;
+        for (Detail d : details) detailsW = Math.max(detailsW, (d.progress() >= 0 ? BAR_W + 5 : 0) + font.width(d.text()));
         // Furnace, smoker, blast furnace: what is cooking and how long is left
         FurnaceTracker.Snapshot furnace = null;
         boolean furnaceRow = false;
@@ -140,19 +171,37 @@ public class BlockInfoModule extends HudModule {
         }
         Component furnaceText = furnaceRow ? furnaceStatus(mc, state, furnace) : Component.empty();
         int furnaceW = furnaceRow ? (furnace != null ? 18 + 4 + 34 + 4 + 18 + 8 + 12 + 4 : 0) + font.width(furnaceText) : 0;
-        width = Math.max(Math.max(textX + textW, PAD + toolRowW), PAD + furnaceW) + PAD;
-        height = PAD + headH + (toolRow ? 18 + 2 : 0) + (furnaceRow ? 20 : 0) + PAD - 1;
+        width = Math.max(Math.max(Math.max(textX + textW, PAD + toolRowW), PAD + furnaceW), PAD + detailsW) + PAD;
+        height = PAD + headH + detailsH + (toolRow ? 18 + 2 : 0) + (furnaceRow ? 20 : 0) + PAD - 1;
 
         // ---- draw ----
         style.box(g, 0, 0, width, height);
-        g.item(icon, PAD, PAD + (headH - 16) / 2);
+        if (!icon.isEmpty()) g.item(icon, PAD, PAD + (headH - 16) / 2);
         int ty = PAD + (headH - textH) / 2 + 1;
         g.text(font, name, textX, ty, style.textColor.get(), true);
         if (showId.get()) g.text(font, id, textX, ty + 10, 0xFF8A93A3, true);
 
+        if (!details.isEmpty()) {
+            int y = PAD + headH + 2;
+            g.fill(PAD, y - 1, width - PAD, y, 0x22FFFFFF);
+            y += 2;
+            for (Detail d : details) {
+                int x = PAD;
+                if (d.progress() >= 0) {
+                    g.fill(x, y + 2, x + BAR_W, y + 7, 0xFF000000);
+                    g.fill(x + 1, y + 3, x + BAR_W - 1, y + 6, 0xFF303540);
+                    int filled = Math.round((BAR_W - 2) * Math.min(1, d.progress()));
+                    if (filled > 0) g.fill(x + 1, y + 3, x + 1 + filled, y + 6, d.color());
+                    x += BAR_W + 5;
+                }
+                g.text(font, d.text(), x, y + 1, d.color(), true);
+                y += DETAIL_H;
+            }
+        }
+
         if (toolRow) {
             int x = PAD;
-            int y = PAD + headH + 2;
+            int y = PAD + headH + 2 + detailsH;
             g.fill(PAD, y - 1, width - PAD, y, 0x22FFFFFF);
             if (showTools.get()) {
                 g.text(font, toolLabel, x, y + 5, 0xFF8A93A3, true);
@@ -179,10 +228,171 @@ public class BlockInfoModule extends HudModule {
             }
         }
         if (furnaceRow) {
-            int y = PAD + headH + 2 + (toolRow ? 20 : 0);
+            int y = PAD + headH + 2 + detailsH + (toolRow ? 20 : 0);
             g.fill(PAD, y - 1, width - PAD, y, 0x22FFFFFF);
             drawFurnace(g, font, mc, state, furnace, PAD, y + 1, furnaceText);
         }
+    }
+
+    // ---- block details ----
+
+    private List<Detail> details(BlockState state) {
+        List<Detail> out = new ArrayList<>();
+        if (showGrowth.get()) {
+            Detail growth = growth(state);
+            if (growth != null) out.add(growth);
+        }
+        if (showDetails.get()) blockState(state, out);
+        return out;
+    }
+
+    /** How far a crop, stem, sapling or other plant has grown; null for anything that isn't a plant. */
+    private static Detail growth(BlockState state) {
+        Block block = state.getBlock();
+        if (block instanceof AttachedStemBlock) return done(Component.translatable("sirius_ui.block_info.grown"));
+        int age, max;
+        if (block instanceof CropBlock crop) {
+            // Covers vanilla crops and nearly every modded crop
+            age = crop.getAge(state);
+            max = crop.getMaxAge();
+        } else if (block instanceof SaplingBlock && state.hasProperty(BlockStateProperties.STAGE)) {
+            age = state.getValue(BlockStateProperties.STAGE);
+            max = maxOf(BlockStateProperties.STAGE);
+        } else if (block instanceof CactusBlock || block instanceof SugarCaneBlock || block instanceof GrowingPlantBlock
+                || block instanceof BambooStalkBlock || block instanceof ChorusFlowerBlock) {
+            // Their "age" is a hidden timer until the next block grows, not visible growth
+            return null;
+        } else if (block instanceof BonemealableBlock || block instanceof NetherWartBlock || block instanceof VegetationBlock) {
+            IntegerProperty ageProperty = ageProperty(state);
+            if (ageProperty == null) return null;
+            age = state.getValue(ageProperty);
+            max = maxOf(ageProperty);
+        } else {
+            return null;
+        }
+        if (max <= 0) return null;
+        // Sweet berries can be picked from age 2
+        boolean ready = age >= max || (block instanceof SweetBerryBushBlock && age >= 2);
+        float progress = age / (float) max;
+        if (age >= max) return new Detail(Component.translatable("sirius_ui.block_info.grown"), 1, OK);
+        Component text = ready
+                ? Component.translatable("sirius_ui.block_info.growth_ready", Math.round(progress * 100), age, max)
+                : Component.translatable("sirius_ui.block_info.growth", Math.round(progress * 100), age, max);
+        return new Detail(text, progress, ready ? OK : 0xFFE0B84C);
+    }
+
+    private static Detail done(Component text) {
+        return new Detail(text, 1, OK);
+    }
+
+    private static IntegerProperty ageProperty(BlockState state) {
+        for (Property<?> p : state.getProperties()) {
+            if (p instanceof IntegerProperty ip && p.getName().equals("age")) return ip;
+        }
+        return null;
+    }
+
+    private static int maxOf(IntegerProperty p) {
+        int max = 0;
+        for (int v : p.getPossibleValues()) max = Math.max(max, v);
+        return max;
+    }
+
+    /** Readouts for block states that change how a block behaves: fill levels, redstone, note, ... */
+    private static void blockState(BlockState state, List<Detail> out) {
+        level(state, BlockStateProperties.MOISTURE, "moisture", out);
+        level(state, BlockStateProperties.LEVEL_HONEY, "honey", out);
+        level(state, BlockStateProperties.LEVEL_COMPOSTER, "compost", out);
+        level(state, BlockStateProperties.LEVEL_CAULDRON, "cauldron", out);
+        level(state, BlockStateProperties.RESPAWN_ANCHOR_CHARGES, "charges", out);
+        level(state, BlockStateProperties.HATCH, "hatch", out);
+        level(state, BlockStateProperties.DRIED_GHAST_HYDRATION_LEVELS, "hydration", out);
+        level(state, BlockStateProperties.LAYERS, "layers", out);
+        if (state.hasProperty(BlockStateProperties.BITES)) {
+            int max = maxOf(BlockStateProperties.BITES) + 1;
+            int left = max - state.getValue(BlockStateProperties.BITES);
+            out.add(new Detail(Component.translatable("sirius_ui.block_info.slices", left, max), left / (float) max, TEXT));
+        }
+        count(state, BlockStateProperties.CANDLES, "candles", out);
+        count(state, BlockStateProperties.PICKLES, "pickles", out);
+        count(state, BlockStateProperties.EGGS, "eggs", out);
+        count(state, BlockStateProperties.FLOWER_AMOUNT, "amount", out);
+        count(state, BlockStateProperties.SEGMENT_AMOUNT, "amount", out);
+        if (state.hasProperty(BlockStateProperties.POWER)) {
+            int power = state.getValue(BlockStateProperties.POWER);
+            out.add(new Detail(Component.translatable("sirius_ui.block_info.power", power), power / 15F, power > 0 ? 0xFFFF5555 : TEXT));
+        }
+        if (state.hasProperty(BlockStateProperties.DELAY)) {
+            out.add(text(Component.translatable("sirius_ui.block_info.delay", state.getValue(BlockStateProperties.DELAY))));
+        }
+        if (state.hasProperty(BlockStateProperties.MODE_COMPARATOR)) {
+            boolean subtract = state.getValue(BlockStateProperties.MODE_COMPARATOR) == ComparatorMode.SUBTRACT;
+            out.add(text(Component.translatable(subtract ? "sirius_ui.block_info.mode_subtract" : "sirius_ui.block_info.mode_compare")));
+        }
+        if (state.hasProperty(BlockStateProperties.NOTE) && state.hasProperty(BlockStateProperties.NOTEBLOCK_INSTRUMENT)) {
+            int note = state.getValue(BlockStateProperties.NOTE);
+            String instrument = pretty(state.getValue(BlockStateProperties.NOTEBLOCK_INSTRUMENT).getSerializedName());
+            out.add(text(Component.translatable("sirius_ui.block_info.note", noteName(note), note, instrument)));
+        }
+        int books = 0;
+        boolean shelf = false;
+        for (BooleanProperty slot : new BooleanProperty[]{BlockStateProperties.SLOT_0_OCCUPIED, BlockStateProperties.SLOT_1_OCCUPIED,
+                BlockStateProperties.SLOT_2_OCCUPIED, BlockStateProperties.SLOT_3_OCCUPIED, BlockStateProperties.SLOT_4_OCCUPIED,
+                BlockStateProperties.SLOT_5_OCCUPIED}) {
+            if (!state.hasProperty(slot)) continue;
+            shelf = true;
+            if (state.getValue(slot)) books++;
+        }
+        if (shelf) out.add(new Detail(Component.translatable("sirius_ui.block_info.books", books, 6), books / 6F, TEXT));
+        flag(state, BlockStateProperties.BERRIES, "berries", out);
+        flag(state, BlockStateProperties.HAS_RECORD, "has_record", out);
+        flag(state, BlockStateProperties.HAS_BOOK, "has_book", out);
+        flag(state, BlockStateProperties.INVERTED, "inverted", out);
+        if (!state.hasProperty(BlockStateProperties.POWER)) flag(state, BlockStateProperties.POWERED, "powered", out);
+        // Furnaces show their own progress row; for them "lit" says nothing new
+        if (!(state.getBlock() instanceof AbstractFurnaceBlock)) flag(state, BlockStateProperties.LIT, "lit", out);
+        flag(state, BlockStateProperties.WATERLOGGED, "waterlogged", out);
+    }
+
+    private static final int TEXT = 0xFFE0E4EA;
+
+    private static Detail text(Component text) {
+        return new Detail(text, -1, TEXT);
+    }
+
+    /** A fill level with a bar, e.g. "Honey 3/5"; full is shown in green. */
+    private static void level(BlockState state, IntegerProperty p, String key, List<Detail> out) {
+        if (!state.hasProperty(p)) return;
+        int value = state.getValue(p), max = maxOf(p);
+        if (max <= 0) return;
+        out.add(new Detail(Component.translatable("sirius_ui.block_info." + key, value, max), value / (float) max, value >= max ? OK : TEXT));
+    }
+
+    private static void count(BlockState state, IntegerProperty p, String key, List<Detail> out) {
+        if (!state.hasProperty(p)) return;
+        out.add(text(Component.translatable("sirius_ui.block_info." + key, state.getValue(p), maxOf(p))));
+    }
+
+    /** A yes/no state, only mentioned while it is on. */
+    private static void flag(BlockState state, BooleanProperty p, String key, List<Detail> out) {
+        if (state.hasProperty(p) && state.getValue(p)) out.add(text(Component.translatable("sirius_ui.block_info." + key)));
+    }
+
+    private static final String[] NOTES = {"F#", "G", "G#", "A", "A#", "B", "C", "C#", "D", "D#", "E", "F"};
+
+    /** Note block pitch 0..24 as a note name: 0 is F#3, 24 is F#5. */
+    private static String noteName(int note) {
+        return NOTES[note % 12] + (3 + (note + 6) / 12);
+    }
+
+    private static String pretty(String id) {
+        StringBuilder b = new StringBuilder();
+        for (String word : id.split("_")) {
+            if (word.isEmpty()) continue;
+            if (!b.isEmpty()) b.append(' ');
+            b.append(Character.toUpperCase(word.charAt(0))).append(word.substring(1));
+        }
+        return b.toString();
     }
 
     // ---- furnaces ----
@@ -351,6 +561,8 @@ public class BlockInfoModule extends HudModule {
 
     /** The cheapest tier of every tool type that is meant for this block. */
     private List<ItemStack> tools(BlockState state) {
+        // Outside a world tools can't be made or asked about; don't cache that, so it fills in once in a world
+        if (!itemsReady()) return List.of();
         if (state == cachedState) return cachedTools;
         List<ItemStack> result = new ArrayList<>();
         for (Item[] tiers : TOOLS) {

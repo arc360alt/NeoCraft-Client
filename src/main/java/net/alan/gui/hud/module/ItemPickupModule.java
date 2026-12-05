@@ -70,7 +70,7 @@ public class ItemPickupModule extends HudModule {
     @Override
     public void render(GuiGraphicsExtractor g, float delta, boolean preview) {
         List<Entry> shown = entries;
-        if (shown.isEmpty() && preview) {
+        if (shown.isEmpty() && preview && itemsReady()) {
             shown = List.of(new Entry(new ItemStack(Items.OAK_LOG), 12, 0), new Entry(new ItemStack(Items.COBBLESTONE), 3, 0));
         }
         Font font = Minecraft.getInstance().font;

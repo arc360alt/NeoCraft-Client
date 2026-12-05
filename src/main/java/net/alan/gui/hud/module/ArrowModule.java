@@ -42,7 +42,7 @@ public class ArrowModule extends HudModule {
         width = 18 + font.width(text) + 6;
         height = 20;
         style.box(g, 0, 0, width, height);
-        g.item(new ItemStack(Items.ARROW), 2, 2);
+        g.item(stack(Items.ARROW), 2, 2);
         g.text(font, text, 20, 6, style.textColor.get(), true);
     }
 }

@@ -5,6 +5,9 @@ import com.google.gson.JsonObject;
 import net.alan.gui.hud.setting.NumberSetting;
 import net.alan.gui.hud.setting.Setting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -33,6 +36,19 @@ public abstract class HudModule {
     public float x;
     public float y;
     public final NumberSetting scale;
+
+    /**
+     * Whether item stacks can be made yet. Item components are only bound once a world's registries load,
+     * so outside a world (e.g. the HUD editor opened from the title screen) {@code new ItemStack} throws.
+     */
+    public static boolean itemsReady() {
+        return Items.AIR.builtInRegistryHolder().areComponentsBound();
+    }
+
+    /** A stack of the item, or {@link ItemStack#EMPTY} when no world is loaded and stacks can't be made. */
+    public static ItemStack stack(Item item) {
+        return itemsReady() ? new ItemStack(item) : ItemStack.EMPTY;
+    }
 
     // Size of the last render, in unscaled GUI pixels
     protected int width = 40;

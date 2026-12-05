@@ -95,6 +95,7 @@ public final class ClientModules {
         register(new WaypointsModule());
         register(new ChatModule());
         register(new InventorySearchModule());
+        register(new AllItemsModule());
         register(new VisualTweaksModule());
         register(new EntityCullingModule());
         // Singleplayer-only gameplay helpers

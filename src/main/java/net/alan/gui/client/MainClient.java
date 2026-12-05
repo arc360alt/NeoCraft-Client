@@ -34,13 +34,17 @@ public class MainClient implements ClientModInitializer {
         net.alan.gui.hud.BlockHarvester.register();
         net.alan.gui.hud.SessionTracker.register();
         net.alan.gui.hud.FurnaceTracker.register();
+        net.alan.gui.items.ItemsOverlay.register();
         registerKeys();
         ClientTickEvents.START_CLIENT_TICK.register(client -> net.alan.gui.util.ClientTasks.run());
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             ServerListDataSource.tick();
             net.alan.gui.data.source.EssentialInvitesDataSource.tick();
             ClientModules.tick();
-            if (client.level == null) Trackers.resetWorld();
+            if (client.level == null) {
+                Trackers.resetWorld();
+                net.alan.gui.items.ItemsOverlay.resetWorld();
+            }
             while (openClientKey.consumeClick()) {
                 if (McCompat.getScreen() == null) McCompat.setScreen(new ClientSettingsScreen(null));
             }

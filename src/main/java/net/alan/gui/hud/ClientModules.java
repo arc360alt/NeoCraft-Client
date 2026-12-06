@@ -170,6 +170,8 @@ public final class ClientModules {
         if (!Config.ENABLE_CUSTOM_UI.get()) return;
         // The HUD editor draws the modules itself so they can be dragged
         if (McCompat.getScreen() instanceof HudEditorScreen) return;
+        // F1 hides the HUD: ours too, overlays (waypoint markers, durability glow, zoom level) included
+        if (McCompat.hudHidden()) return;
         for (HudModule module : MODULES.values()) {
             if (!module.isEnabled()) continue;
             if (inWorld()) module.renderOverlay(graphics, delta);

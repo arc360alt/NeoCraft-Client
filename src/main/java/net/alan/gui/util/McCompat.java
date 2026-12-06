@@ -32,6 +32,15 @@ public final class McCompat {
         //?}
     }
 
+    /** Whether the HUD is hidden with F1 (the flag moved from Options to the HUD itself in 26.2). */
+    public static boolean hudHidden() {
+        //? if >=26.2 {
+        /*return Minecraft.getInstance().gui.hud.isHidden();
+        *///?} else {
+        return Minecraft.getInstance().options.hideGui;
+        //?}
+    }
+
     public static ToastManager toastManager() {
         //? if >=26.2 {
         /*return Minecraft.getInstance().gui.toastManager();

@@ -121,6 +121,10 @@ public class ClientSettingsScreen extends Screen {
         UiKit.button(g, width / 2 - bw - 4, height - 26, bw, 20, Component.translatable("sirius_ui.client.edit_hud"), mouseX, mouseY, true);
         UiKit.button(g, width / 2 + 4, height - 26, bw, 20, Component.translatable("sirius_ui.client.done"), mouseX, mouseY, true);
 
+        // Small credits link in the footer corner, out of the way of the main buttons
+        Component credits = creditsLabel(mouseX, mouseY);
+        g.text(font, credits, creditsX(), height - 20, creditsHovered(mouseX, mouseY) ? UiKit.TEXT : UiKit.MUTED, false);
+
         super.extractRenderState(g, mouseX, mouseY, delta);
     }
 
@@ -280,6 +284,11 @@ public class ClientSettingsScreen extends Screen {
                 return true;
             }
             if (UiKit.inside(mx, my, width / 2 + 4, height - 26, bw, 20)) { click(); onClose(); return true; }
+            if (creditsHovered(mx, my)) {
+                click();
+                McCompat.setScreen(new CreditsScreen(this));
+                return true;
+            }
             if (videoTab()) return clickVideo(mx, my) || super.mouseClicked(event, doubleClick);
         }
         if (videoTab()) return super.mouseClicked(event, doubleClick);
@@ -313,6 +322,19 @@ public class ClientSettingsScreen extends Screen {
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         scroll -= scrollY * 20;
         return true;
+    }
+
+    private Component creditsLabel(double mx, double my) {
+        Component label = Component.translatable("sirius_ui.credits.link");
+        return creditsHovered(mx, my) ? label.copy().withStyle(net.minecraft.ChatFormatting.UNDERLINE) : label;
+    }
+
+    private int creditsX() {
+        return width - 10 - font.width(Component.translatable("sirius_ui.credits.link"));
+    }
+
+    private boolean creditsHovered(double mx, double my) {
+        return UiKit.inside(mx, my, creditsX() - 2, height - 23, font.width(Component.translatable("sirius_ui.credits.link")) + 4, 14);
     }
 
     public static void click() {

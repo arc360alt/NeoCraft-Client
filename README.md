@@ -1,16 +1,11 @@
 <div align="center">
 
-![Logo](https://cdn.modrinth.com/data/cached_images/94757f2e1868a2d9acdaf5d4d76b9b828aeb9f4b.png)
-### Minecraft UI Enhancement Mod
+# NeoCraft UI
 
-Json Ui Engine for Minecraft Java Edition
+A fork of [SIRIUS Ui](https://github.com/AlanHT520/SIRIUS-Ui-Mod) by [AlanHT520](https://github.com/AlanHT520), maintained by NyxJS: a UI overhaul for Minecraft Java Edition with extra client features.
 
-[![Alpha](https://img.shields.io/badge/Status-Alpha-ff4444?style=flat-square)]()
-
-[![Modrinth](https://img.shields.io/badge/Modrinth-Download-00AF5C?style=flat-square&logo=modrinth)](https://modrinth.com/mod/alan-unified-ui)
-[![CurseForge](https://img.shields.io/badge/CurseForge-Download-F16436?style=flat-square&logo=curseforge)](https://www.curseforge.com/minecraft/mc-mods/alans-unified-ui)
-[![GitHub](https://img.shields.io/badge/GitHub-Source-181717?style=flat-square&logo=github)](https://github.com/AlanHT520/SIRIUS-Ui-Mod)
-[![License](https://img.shields.io/badge/License-HaoTianA%20v1.0-blue?style=flat-square)](https://github.com/AlanHT520/SIRIUS-Ui-Mod/blob/main/LICENSE.md)
+[![Status](https://img.shields.io/badge/Status-Alpha-ff4444?style=flat-square)]()
+[![License](https://img.shields.io/badge/License-HaoTianA%20v1.0-blue?style=flat-square)](LICENSE.md)
 
 </div>
 
@@ -18,21 +13,33 @@ Json Ui Engine for Minecraft Java Edition
 
 ## What is this?
 
-SIRIUS Ui is a UI enhancement mod powered by a **JSON-driven Widget component system**. Define game interfaces by writing JSON files — no Java code required.
-
-SIRIUS Ui is open source under the [HaoTianA License v1.0](https://github.com/AlanHT520/SIRIUS-Ui-Mod/blob/main/LICENSE.md).
+NeoCraft UI builds on SIRIUS Ui, a UI mod powered by a **JSON-driven widget system** (menus are defined in JSON files, no Java needed). On top of that it adds client features such as a movable HUD with info modules, a themed client settings menu, and an item and recipe browser for inventories and crafting blocks.
 
 ## Installation
 
-1. Place the Mod JAR file into your `.minecraft/mods/` directory
-2. Launch the game
+Requires Fabric Loader, [Fabric API](https://modrinth.com/mod/fabric-api) and Java 25. Builds are available for Minecraft 26.1, 26.2 and 26.3.
 
-## Author
+1. Download the jar for your Minecraft version from the [Releases](https://github.com/arc360alt/NeoCraft-Client/releases) page
+2. Put it in your `.minecraft/mods/` folder
+3. Launch the game
 
-**AlanHT520**
+## Building
 
----
+```
+./gradlew chiseledBuild
+```
 
-<div align="center">
+The jars end up in `versions/<minecraft version>/build/libs/`.
 
-</div>
+## Credits
+
+- **[AlanHT520](https://github.com/AlanHT520)**, the original author of [SIRIUS Ui](https://github.com/AlanHT520/SIRIUS-Ui-Mod), which this mod is based on. The UI engine, menus and artwork come from his work.
+- **NyxJS**, who maintains the NeoCraft UI fork.
+
+The credits are also shown in-game, under **Client Settings → Credits**.
+
+## License
+
+NeoCraft UI is a modified version of SIRIUS Ui, Copyright (c) 2026 AlanHT520, and is distributed under the [HaoTianA License 1.0](LICENSE.md) ([中文](LICENSE_CN.md)). The license allows modified versions to be shared in source or compiled form, as long as the original author's name and copyright are kept.
+
+NeoCraft UI was forked in October 2026 from SIRIUS Ui `0.4.87-Dev.65` ([commit `e2ffc7f`](https://github.com/AlanHT520/SIRIUS-Ui-Mod/tree/e2ffc7f)), when the original project was still released under the HaoTianA License 1.0. Later versions of SIRIUS Ui (0.5.0 and up) are licensed under the GNU GPL v3.0; NeoCraft UI does not include code from those versions.

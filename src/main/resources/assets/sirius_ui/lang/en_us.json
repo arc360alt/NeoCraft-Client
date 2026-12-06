@@ -551,5 +551,17 @@
   "sirius_ui.seasons.day_of": "Day %s/%s",
   "sirius_ui.seasons.days_until": "%s days to %s",
   "sirius_ui.seasons.day_until": "%s day to %s",
-  "sirius_ui.seasons.year_day": "Year day %s/%s"
+  "sirius_ui.seasons.year_day": "Year day %s/%s",
+  "sirius_ui.credits.link": "Credits",
+  "sirius_ui.credits.title": "Credits",
+  "sirius_ui.credits.original": "Based on SIRIUS Ui, originally made by",
+  "sirius_ui.credits.copyright": "Copyright (c) 2026 %s",
+  "sirius_ui.credits.fork_note": "NeoCraft UI is a modified fork of SIRIUS Ui. The original UI engine, menus and artwork are AlanHT520's work; NeoCraft builds its own changes and features on top of it.",
+  "sirius_ui.credits.license": "Released under the HaoTianA License 1.0, which allows modified versions to be shared as long as the original author's name and copyright are kept.",
+  "sirius_ui.credits.author_page": "AlanHT520 on GitHub",
+  "sirius_ui.credits.original_source": "Original SIRIUS Ui source",
+  "sirius_ui.credits.fork_by": "NeoCraft UI fork by",
+  "sirius_ui.modmenu.original_author": "Original Author: AlanHT520",
+  "sirius_ui.modmenu.original_source": "Original SIRIUS Ui Source",
+  "sirius_ui.modmenu.original_modrinth": "Original SIRIUS Ui on Modrinth"
 }

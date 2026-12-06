@@ -3,13 +3,15 @@
   "id": "${mod_id}",
   "version": "${mod_version}",
   "name": "${mod_name}",
-  "description": "SIRIUS Ui is a beautiful UI mod for Minecraft, powered by a JSON-driven widget system.",
+  "description": "A fork of SIRIUS Ui by AlanHT520: a beautiful UI mod for Minecraft, powered by a JSON-driven widget system, with extra client features. Original mod by AlanHT520, used under the HaoTianA License 1.0.",
   "authors": [
-    "AlanHT520"
+    "AlanHT520",
+    "NyxJS"
   ],
   "contact": {
-    "homepage": "https://modrinth.com/mod/alan-unified-ui",
-    "sources": "https://github.com/AlanHT520/SIRIUS-Ui-Mod"
+    "homepage": "https://github.com/arc360alt/NeoCraft-Client",
+    "sources": "https://github.com/arc360alt/NeoCraft-Client",
+    "issues": "https://github.com/arc360alt/NeoCraft-Client/issues"
   },
   "license": "${mod_license}",
   "icon": "assets/sirius_ui/icon.png",
@@ -22,6 +24,15 @@
   "mixins": [
     "sirius_ui.mixins.json"
   ],
+  "custom": {
+    "modmenu": {
+      "links": {
+        "sirius_ui.modmenu.original_author": "https://github.com/AlanHT520",
+        "sirius_ui.modmenu.original_source": "https://github.com/AlanHT520/SIRIUS-Ui-Mod",
+        "sirius_ui.modmenu.original_modrinth": "https://modrinth.com/mod/alan-unified-ui"
+      }
+    }
+  },
   "suggests": {
     "modmenu": "*"
   },

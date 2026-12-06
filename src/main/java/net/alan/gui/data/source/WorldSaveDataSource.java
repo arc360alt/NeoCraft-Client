@@ -64,6 +64,11 @@ public class WorldSaveDataSource {
                     DynamicListData::getLastPlayed,
                     Comparator.reverseOrder()
             ));
+            // Favorite worlds first, each group still most recently played first
+            var favorites = net.alan.gui.hud.module.FavoriteWorldsModule.active();
+            if (favorites != null) {
+                list.sort(Comparator.comparing(d -> !favorites.isFavorite(d.getId())));
+            }
         } catch (Exception e) {
             LOGGER.error("Failed to load world saves", e);
         }

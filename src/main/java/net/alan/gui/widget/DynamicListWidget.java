@@ -54,6 +54,10 @@ public class DynamicListWidget extends BaseWidget {
     private final Map<Integer, ButtonWidget> editButtons = new HashMap<>();
     private final Map<Integer, ButtonWidget> recreateButtons = new HashMap<>();
 
+    // Favorite-world stars drawn this frame: x, y and the world's id, for clicks
+    private static final int STAR_SIZE = 10;
+    private final List<Object[]> starHits = new ArrayList<>();
+
     private EditBox searchBox;
     private String filterText = "";
     private boolean searchEnabled = false;
@@ -334,6 +338,8 @@ public class DynamicListWidget extends BaseWidget {
         Minecraft mc = Minecraft.getInstance();
         int currentY = listContentY - (int) scrollAmount;
         hoveredRowIndex = -1;
+        starHits.clear();
+        var favorites = net.alan.gui.hud.module.FavoriteWorldsModule.active();
 
         DynamicListStyleConfig.RowStyleConfig rowStyle = styleConfig != null
                 ? styleConfig.rowStyle() : null;
@@ -424,9 +430,25 @@ public class DynamicListWidget extends BaseWidget {
                         && descXForName > nameX) {
                     nameRight = Math.min(nameRight, listX + descXForName - 6);
                 }
-                GuiCompat.drawString(graphics, mc.font,
-                        GuiCompat.ellipsize(mc.font, data.getName(), nameRight - (listX + nameX)),
-                        listX + nameX, rowTop + nameY, nameColor);
+                boolean star = favorites != null && "join_world".equals(data.getActionType());
+                if (star) nameRight -= STAR_SIZE + 4;
+                String shownName = GuiCompat.ellipsize(mc.font, data.getName(), nameRight - (listX + nameX));
+                GuiCompat.drawString(graphics, mc.font, shownName, listX + nameX, rowTop + nameY, nameColor);
+                if (star) {
+                    // Favorite star right after the world name: gold when starred, faint until hovered otherwise
+                    int sx = listX + nameX + mc.font.width(shownName) + 4;
+                    int sy = rowTop + nameY - 1;
+                    boolean fav = favorites.isFavorite(data.getId());
+                    boolean starHover = mouseX >= sx && mouseX < sx + STAR_SIZE && mouseY >= sy && mouseY < sy + STAR_SIZE
+                            && mouseY >= listContentY && mouseY < listContentY + listContentH;
+                    int starColor = fav ? (starHover ? 0xFFFFE27A : 0xFFFFC83D) : (starHover ? 0xFFE0E4EA : 0xFF4A515E);
+                    GuiCompat.drawString(graphics, mc.font, fav ? "\u2605" : "\u2606", sx + 1, sy + 1, starColor);
+                    starHits.add(new Object[]{sx, sy, data.getId()});
+                    if (starHover) {
+                        graphics.setTooltipForNextFrame(mc.font, net.minecraft.network.chat.Component.translatable(
+                                fav ? "sirius_ui.favorite_worlds.remove" : "sirius_ui.favorite_worlds.add"), mouseX, mouseY);
+                    }
+                }
 
                 if (data.getDescription() != null) {
                     int descX = getJsonInt(rowTemplate, "description", "x", 40);
@@ -544,6 +566,21 @@ public class DynamicListWidget extends BaseWidget {
                 || mouseY < listContentY || mouseY > screenY + dim.h) {
             selectedIndex = -1;
             return false;
+        }
+
+        // Favorite stars, as drawn in the last frame
+        if (button == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT) {
+            var favorites = net.alan.gui.hud.module.FavoriteWorldsModule.active();
+            for (Object[] hit : starHits) {
+                int sx = (int) hit[0], sy = (int) hit[1];
+                if (favorites != null && mouseX >= sx && mouseX < sx + STAR_SIZE && mouseY >= sy && mouseY < sy + STAR_SIZE
+                        && mouseY >= listContentY) {
+                    favorites.toggle((String) hit[2]);
+                    net.alan.gui.hud.screen.ClientSettingsScreen.click();
+                    reload();
+                    return true;
+                }
+            }
         }
 
         List<DynamicListData> visibleRows = getVisibleRows();

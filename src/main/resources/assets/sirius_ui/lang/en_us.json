@@ -563,5 +563,9 @@
   "sirius_ui.credits.fork_by": "NeoCraft UI fork by",
   "sirius_ui.modmenu.original_author": "Original Author: AlanHT520",
   "sirius_ui.modmenu.original_source": "Original SIRIUS Ui Source",
-  "sirius_ui.modmenu.original_modrinth": "Original SIRIUS Ui on Modrinth"
+  "sirius_ui.modmenu.original_modrinth": "Original SIRIUS Ui on Modrinth",
+  "sirius_ui.module.favorite_worlds": "Favorite Worlds",
+  "sirius_ui.module.favorite_worlds.desc": "Adds a star next to each world in the world list; starred worlds stay at the top so they're easy to find",
+  "sirius_ui.favorite_worlds.add": "Add to favorites",
+  "sirius_ui.favorite_worlds.remove": "Remove from favorites"
 }

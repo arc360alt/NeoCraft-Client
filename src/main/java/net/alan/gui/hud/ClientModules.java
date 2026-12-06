@@ -97,6 +97,7 @@ public final class ClientModules {
         register(new InventorySearchModule());
         register(new AllItemsModule());
         register(new FavoriteWorldsModule());
+        register(new WorldMapModule());
         register(new VisualTweaksModule());
         register(new EntityCullingModule());
         // Singleplayer-only gameplay helpers
@@ -183,6 +184,7 @@ public final class ClientModules {
         graphics.pose().translate(b[0], b[1]);
         graphics.pose().scale(module.scale(), module.scale());
         module.render(graphics, delta, preview);
+        module.markRendered();
         graphics.pose().popMatrix();
     }
 

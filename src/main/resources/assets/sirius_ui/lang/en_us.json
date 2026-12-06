@@ -567,5 +567,19 @@
   "sirius_ui.module.favorite_worlds": "Favorite Worlds",
   "sirius_ui.module.favorite_worlds.desc": "Adds a star next to each world in the world list; starred worlds stay at the top so they're easy to find",
   "sirius_ui.favorite_worlds.add": "Add to favorites",
-  "sirius_ui.favorite_worlds.remove": "Remove from favorites"
+  "sirius_ui.favorite_worlds.remove": "Remove from favorites",
+  "key.sirius_ui.world_map": "Open World Map",
+  "sirius_ui.module.world_map": "World Map",
+  "sirius_ui.module.world_map.desc": "Press M for a fullscreen map of everywhere you've been: drag to move, scroll to zoom, click to add a waypoint",
+  "sirius_ui.setting.world_map_background": "Remember Explored Areas",
+  "sirius_ui.world_map.title": "World Map",
+  "sirius_ui.world_map.hint": "Drag to move · Scroll to zoom · Click to add a waypoint",
+  "sirius_ui.world_map.center": "Center on me",
+  "sirius_ui.world_map.click_edit": "Click to edit",
+  "sirius_ui.world_map.new_waypoint": "New Waypoint",
+  "sirius_ui.world_map.edit_waypoint": "Edit Waypoint",
+  "sirius_ui.world_map.name": "Name",
+  "sirius_ui.world_map.color": "Color",
+  "sirius_ui.world_map.show_in_world": "Show in world",
+  "sirius_ui.world_map.delete": "Delete"
 }

@@ -133,6 +133,11 @@ public final class WaypointStore {
         }
     }
 
+    /** Key of the world or server the player is in ("sp:<folder>" / "mp:<address>"), or null outside a world. */
+    public static String currentWorldKey() {
+        return worldKey();
+    }
+
     private static String worldKey() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return null;

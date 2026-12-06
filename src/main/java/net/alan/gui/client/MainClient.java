@@ -44,6 +44,7 @@ public class MainClient implements ClientModInitializer {
             if (client.level == null) {
                 Trackers.resetWorld();
                 net.alan.gui.items.ItemsOverlay.resetWorld();
+                net.alan.gui.hud.map.WorldMapCache.clear();
             }
             while (openClientKey.consumeClick()) {
                 if (McCompat.getScreen() == null) McCompat.setScreen(new ClientSettingsScreen(null));
@@ -53,6 +54,11 @@ public class MainClient implements ClientModInitializer {
             }
             while (net.alan.gui.hud.module.WaypointsModule.addKey.consumeClick()) {
                 if (McCompat.getScreen() == null && ClientModules.active("waypoints")) net.alan.gui.hud.module.WaypointsModule.addHere();
+            }
+            while (net.alan.gui.hud.module.WorldMapModule.key.consumeClick()) {
+                if (McCompat.getScreen() == null && client.player != null && ClientModules.active("world_map")) {
+                    McCompat.setScreen(new net.alan.gui.hud.map.WorldMapScreen());
+                }
             }
             while (net.alan.gui.hud.module.WaypointsModule.listKey.consumeClick()) {
                 if (McCompat.getScreen() == null) McCompat.setScreen(new net.alan.gui.hud.screen.WaypointsScreen(null));
@@ -73,5 +79,7 @@ public class MainClient implements ClientModInitializer {
                 new KeyMapping("key.sirius_ui.waypoint_add", InputConstants.KEY_B, category));
         net.alan.gui.hud.module.WaypointsModule.listKey = KeyMappingHelper.registerKeyMapping(
                 new KeyMapping("key.sirius_ui.waypoint_list", InputConstants.KEY_N, category));
+        net.alan.gui.hud.module.WorldMapModule.key = KeyMappingHelper.registerKeyMapping(
+                new KeyMapping("key.sirius_ui.world_map", InputConstants.KEY_M, category));
     }
 }

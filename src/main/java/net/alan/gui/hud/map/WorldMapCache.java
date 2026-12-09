@@ -2,9 +2,9 @@ package net.alan.gui.hud.map;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import net.alan.gui.hud.waypoint.WaypointStore;
+import net.alan.gui.render.DynamicImage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.state.BlockState;
@@ -32,7 +32,7 @@ public final class WorldMapCache {
 
     public static final class Region {
         public final int rx, rz;
-        final DynamicTexture texture;
+        final DynamicImage texture;
         public final Identifier id;
         final short[] heights = new short[REGION_BLOCKS * REGION_BLOCKS];
         boolean dirty;
@@ -40,11 +40,10 @@ public final class WorldMapCache {
         Region(String dim, int rx, int rz) {
             this.rx = rx;
             this.rz = rz;
-            // Zeroed, so unexplored parts are transparent
-            texture = new DynamicTexture(() -> "neocraft world map", REGION_BLOCKS, REGION_BLOCKS, true);
             String path = "world_map/" + Integer.toHexString(dim.hashCode()) + "/" + (rx & 0xFFFFFFFFL) + "_" + (rz & 0xFFFFFFFFL);
             id = Identifier.fromNamespaceAndPath("sirius_ui", path);
-            Minecraft.getInstance().getTextureManager().register(id, texture);
+            // Zeroed, so unexplored parts are transparent
+            texture = DynamicImage.create(id, "neocraft world map", REGION_BLOCKS, REGION_BLOCKS);
             java.util.Arrays.fill(heights, (short) NO_HEIGHT);
         }
 
@@ -57,7 +56,7 @@ public final class WorldMapCache {
         }
 
         void release() {
-            Minecraft.getInstance().getTextureManager().release(id);
+            texture.release();
         }
     }
 

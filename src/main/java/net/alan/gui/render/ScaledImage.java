@@ -4,7 +4,6 @@ import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.util.ARGB;
@@ -81,7 +80,7 @@ public final class ScaledImage {
             int srcW = b[2] - b[0], srcH = b[3] - b[1];
             int targetWidth = Math.max(1, Math.round(srcW * (targetHeight / (float) srcH)));
             NativeImage scaled = downscale(image, b[0], b[1], srcW, srcH, targetWidth, targetHeight);
-            mc.getTextureManager().register(texture, new DynamicTexture(texture::toString, scaled));
+            DynamicImage.of(texture, scaled);
             registered = true;
             pixelWidth = targetWidth;
             pixelHeight = targetHeight;

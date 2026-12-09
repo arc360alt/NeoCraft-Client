@@ -117,7 +117,7 @@ public class ListWidget extends BaseWidget {
             int sw = evalExpr(sd.width(), mergedCtx, x, width, height);
             int sh = evalExpr(sd.height(), mergedCtx, y, width, height);
             searchBox.setRectangle(Math.max(1, sw), Math.max(1, sh), sx, sy);
-            searchBox.extractRenderState(graphics, mouseX, mouseY, delta);
+            searchBox.extractRenderState(graphics/*? if <26.4 {*/, mouseX, mouseY, delta/*?}*/);
         }
 
         List<RowDef> visibleRows = getVisibleRows();

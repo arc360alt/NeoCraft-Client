@@ -5,6 +5,16 @@ plugins {
 
 val minecraftVersion = project.property("deps.minecraft_version") as String
 
+// 26.4 replaced the GUI's RenderPipelines.GUI_TEXTURED with GuiPipeline.TEXTURED; the source keeps
+// the older spelling and Stonecutter swaps it in the 26.4 build.
+val is264 = stonecutter.eval(stonecutter.current.version, ">=26.4")
+stonecutter.replacements.string(is264) {
+    replace("import net.minecraft.client.renderer.RenderPipelines;", "import net.minecraft.client.gui.GuiPipeline;")
+}
+stonecutter.replacements.string(is264) {
+    replace("RenderPipelines.GUI_TEXTURED", "GuiPipeline.TEXTURED")
+}
+
 version = "${project.property("mod_version")}+$minecraftVersion"
 group = project.property("mod_group_id") as String
 

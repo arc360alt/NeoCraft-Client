@@ -1,5 +1,6 @@
 package net.alan.gui.client.mixin;
 
+import net.alan.gui.util.MixinTargets;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.alan.gui.hud.ClientModules;
@@ -33,18 +34,19 @@ public abstract class ScreenAnimationMixin {
 
     /** Container screens (inventory, chests...) draw their panel in the background step, so it moves too. */
     @WrapOperation(method = "extractRenderStateWithTooltipAndSubtitles", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/screens/Screen;extractBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V"))
-    private void sirius$animateBackground(Screen self, GuiGraphicsExtractor g, int mx, int my, float delta, Operation<Void> original) {
+            target = "Lnet/minecraft/client/gui/screens/Screen;extractBackground" + MixinTargets.EXTRACT_ARGS))
+    private void sirius$animateBackground(Screen self, GuiGraphicsExtractor g/*? if <26.4 {*/, int mx, int my, float delta/*?}*/, Operation<Void> original) {
+        /*? if >=26.4 {*//*int mx = g.mouseX(), my = g.mouseY(); float delta = g.partialTicks();*//*?}*/
         MenuAnimationsModule anim = ClientModules.active("menu_animations") ? ClientModules.get("menu_animations") : null;
         float p = sirius$progress(anim);
         if (p >= 1 || !(self instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>)) {
-            original.call(self, g, mx, my, delta);
+            original.call(self, g/*? if <26.4 {*/, mx, my, delta/*?}*/);
             return;
         }
         anim.beginBackground(g, p);
         sirius$backdropUntransformed = true;
         try {
-            original.call(self, g, mx, my, delta);
+            original.call(self, g/*? if <26.4 {*/, mx, my, delta/*?}*/);
         } finally {
             sirius$backdropUntransformed = false;
             anim.endBackground(g);
@@ -52,7 +54,8 @@ public abstract class ScreenAnimationMixin {
     }
 
     @Inject(method = "extractBackground", at = @At("HEAD"))
-    private void sirius$backdropHead(GuiGraphicsExtractor g, int mx, int my, float delta, CallbackInfo ci) {
+    private void sirius$backdropHead(GuiGraphicsExtractor g/*? if <26.4 {*/, int mx, int my, float delta/*?}*/, CallbackInfo ci) {
+        /*? if >=26.4 {*//*int mx = g.mouseX(), my = g.mouseY(); float delta = g.partialTicks();*//*?}*/
         if (sirius$backdropUntransformed) {
             g.pose().pushMatrix();
             g.pose().identity();
@@ -60,21 +63,23 @@ public abstract class ScreenAnimationMixin {
     }
 
     @Inject(method = "extractBackground", at = @At("RETURN"))
-    private void sirius$backdropReturn(GuiGraphicsExtractor g, int mx, int my, float delta, CallbackInfo ci) {
+    private void sirius$backdropReturn(GuiGraphicsExtractor g/*? if <26.4 {*/, int mx, int my, float delta/*?}*/, CallbackInfo ci) {
+        /*? if >=26.4 {*//*int mx = g.mouseX(), my = g.mouseY(); float delta = g.partialTicks();*//*?}*/
         if (sirius$backdropUntransformed) g.pose().popMatrix();
     }
 
     @WrapOperation(method = "extractRenderStateWithTooltipAndSubtitles", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/screens/Screen;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V"))
-    private void sirius$animate(Screen self, GuiGraphicsExtractor g, int mx, int my, float delta, Operation<Void> original) {
+            target = "Lnet/minecraft/client/gui/screens/Screen;extractRenderState" + MixinTargets.EXTRACT_ARGS))
+    private void sirius$animate(Screen self, GuiGraphicsExtractor g/*? if <26.4 {*/, int mx, int my, float delta/*?}*/, Operation<Void> original) {
+        /*? if >=26.4 {*//*int mx = g.mouseX(), my = g.mouseY(); float delta = g.partialTicks();*//*?}*/
         MenuAnimationsModule anim = ClientModules.active("menu_animations") ? ClientModules.get("menu_animations") : null;
         float p = sirius$progress(anim);
         if (p >= 1) {
-            original.call(self, g, mx, my, delta);
+            original.call(self, g/*? if <26.4 {*/, mx, my, delta/*?}*/);
             return;
         }
         anim.begin(g, p);
-        original.call(self, g, mx, my, delta);
+        original.call(self, g/*? if <26.4 {*/, mx, my, delta/*?}*/);
         anim.end(g, p);
     }
 }

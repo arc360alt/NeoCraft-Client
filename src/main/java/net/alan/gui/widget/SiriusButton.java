@@ -31,8 +31,9 @@ public class SiriusButton extends Button {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        Identifier sprite = !this.active ? DISABLED : this.isHoveredOrFocused() ? HIGHLIGHTED : NORMAL;
+    protected void extractContents(GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float delta/*?}*/) {
+        /*? if >=26.4 {*//*int mouseX = graphics.mouseX(), mouseY = graphics.mouseY(); float delta = graphics.partialTicks();*//*?}*/
+        Identifier sprite = !this.active ? DISABLED : (this.isHovered() || this.isFocused()) ? HIGHLIGHTED : NORMAL;
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, getX(), getY(), getWidth(), getHeight());
         int color = this.active ? 0xFFE0E4EA : 0xFF6B7380;
         GuiCompat.drawCenteredFitted(graphics, Minecraft.getInstance().font, getMessage(),

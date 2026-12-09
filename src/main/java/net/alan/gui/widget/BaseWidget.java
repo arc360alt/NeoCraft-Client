@@ -503,8 +503,8 @@ public abstract class BaseWidget implements Widget {
     protected SoundInstance playSound(SoundEventConfig sound) {
         if (sound == null || !sound.isValid()) return null;
         try {
-            SoundInstance instance = SimpleSoundInstance.forUI(
-                sound.getSoundEvent().value(), sound.getPitch(), sound.getVolume()
+            SoundInstance instance = net.alan.gui.util.McCompat.uiSound(
+                sound.getSoundEvent(), sound.getPitch(), sound.getVolume()
             );
             Minecraft.getInstance().getSoundManager().play(instance);
             return instance;
@@ -533,7 +533,7 @@ public abstract class BaseWidget implements Widget {
         } else {
             try {
                 Minecraft.getInstance().getSoundManager().play(
-                    SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F)
+                    net.alan.gui.util.McCompat.uiSound(SoundEvents.UI_BUTTON_CLICK, 1.0F)
                 );
             } catch (Exception e) {
                 // 忽略

@@ -55,7 +55,7 @@ public class DurabilityWarningModule extends HudModule {
         if (p == null) return;
         ItemStack low = lowItem(p);
         if (!low.isEmpty() && !ItemStack.isSameItem(low, warned) && sound.get()) {
-            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING, 0.6F));
+            Minecraft.getInstance().getSoundManager().play(net.alan.gui.util.McCompat.uiSound(SoundEvents.NOTE_BLOCK_PLING, 0.6F));
         }
         warned = low.isEmpty() ? ItemStack.EMPTY : low.copy();
     }

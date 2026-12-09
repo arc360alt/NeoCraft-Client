@@ -51,18 +51,20 @@ public class JsonScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float delta/*?}*/) {
+        /*? if >=26.4 {*//*int mouseX = graphics.mouseX(), mouseY = graphics.mouseY(); float delta = graphics.partialTicks();*//*?}*/
         if (renderer != null) {
             renderer.render(graphics, mouseX, mouseY, delta);
         } else {
-            super.extractRenderState(graphics, mouseX, mouseY, delta);
+            super.extractRenderState(graphics/*? if <26.4 {*/, mouseX, mouseY, delta/*?}*/);
         }
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void extractBackground(GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float delta/*?}*/) {
+        /*? if >=26.4 {*//*int mouseX = graphics.mouseX(), mouseY = graphics.mouseY(); float delta = graphics.partialTicks();*//*?}*/
         if (renderer == null) {
-            super.extractBackground(graphics, mouseX, mouseY, delta);
+            super.extractBackground(graphics/*? if <26.4 {*/, mouseX, mouseY, delta/*?}*/);
         }
     }
 

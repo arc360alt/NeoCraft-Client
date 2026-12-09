@@ -1,5 +1,6 @@
 package net.alan.gui.screenshot;
 
+import net.alan.gui.util.GuiCompat;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.alan.gui.hud.screen.UiKit;
 import net.alan.gui.util.McCompat;
@@ -11,7 +12,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.alan.gui.render.DynamicImage;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
@@ -100,14 +101,14 @@ public class ScreenshotManagerScreen extends Screen {
         tagBox = new EditBox(font, width / 2 - 120, height - 52, 240, 18, Component.translatable("sirius_ui.screenshots.tags"));
         tagBox.setHint(Component.translatable("sirius_ui.screenshots.tags_hint"));
         tagBox.setMaxLength(120);
-        tagBox.visible = false;
+        GuiCompat.setVisible(tagBox, false);
         addRenderableWidget(tagBox);
         updateWidgets();
     }
 
     private void updateWidgets() {
-        if (search != null) search.visible = viewing < 0;
-        if (tagBox != null && viewing < 0) tagBox.visible = false;
+        if (search != null) GuiCompat.setVisible(search, viewing < 0);
+        if (tagBox != null && viewing < 0) GuiCompat.setVisible(tagBox, false);
     }
 
     private void refresh() {
@@ -154,15 +155,17 @@ public class ScreenshotManagerScreen extends Screen {
     private int gridBottom() { return height - 36; }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+    public void extractBackground(GuiGraphicsExtractor g/*? if <26.4 {*/, int mouseX, int mouseY, float delta/*?}*/) {
+        /*? if >=26.4 {*//*int mouseX = g.mouseX(), mouseY = g.mouseY(); float delta = g.partialTicks();*//*?}*/
         UiKit.backdrop(g, width, height, true);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor g/*? if <26.4 {*/, int mx, int my, float delta/*?}*/) {
+        /*? if >=26.4 {*//*int mx = g.mouseX(), my = g.mouseY(); float delta = g.partialTicks();*//*?}*/
         if (viewing >= 0) {
             renderViewer(g, mx, my);
-            super.extractRenderState(g, mx, my, delta);
+            super.extractRenderState(g/*? if <26.4 {*/, mx, my, delta/*?}*/);
             return;
         }
         UiKit.header(g, width, title, mx, my);
@@ -210,7 +213,7 @@ public class ScreenshotManagerScreen extends Screen {
         int bw = 110;
         UiKit.button(g, width / 2 - bw - 4, height - 26, bw, 20, Component.translatable("sirius_ui.screenshots.open_folder"), mx, my, true);
         UiKit.button(g, width / 2 + 4, height - 26, bw, 20, Component.translatable("sirius_ui.client.done"), mx, my, true);
-        super.extractRenderState(g, mx, my, delta);
+        super.extractRenderState(g/*? if <26.4 {*/, mx, my, delta/*?}*/);
     }
 
     private void drawThumb(GuiGraphicsExtractor g, Path file, int x, int y, int w, int h) {
@@ -249,7 +252,7 @@ public class ScreenshotManagerScreen extends Screen {
                 }
                 Minecraft.getInstance().execute(() -> {
                     Identifier id = Identifier.fromNamespaceAndPath("sirius_ui", "dynamic/screenshot_" + (textureCounter++));
-                    Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(id::toString, small));
+                    DynamicImage.of(id, small);
                     t.id = id;
                     t.w = tw;
                     t.h = th;
@@ -288,7 +291,7 @@ public class ScreenshotManagerScreen extends Screen {
     private void open(int index) {
         releaseViewer();
         cropping = false;
-        if (tagBox != null) tagBox.visible = false;
+        if (tagBox != null) GuiCompat.setVisible(tagBox, false);
         viewing = index;
         updateWidgets();
         viewer = new Thumb();
@@ -297,7 +300,7 @@ public class ScreenshotManagerScreen extends Screen {
     }
 
     private void releaseViewer() {
-        if (viewer != null && viewer.id != null) Minecraft.getInstance().getTextureManager().release(viewer.id);
+        if (viewer != null && viewer.id != null) DynamicImage.release(viewer.id);
         viewer = null;
     }
 
@@ -321,7 +324,7 @@ public class ScreenshotManagerScreen extends Screen {
         String name = file.getFileName().toString();
         if (cropping) {
             UiKit.centered(g, Component.translatable("sirius_ui.screenshots.crop_hint"), width / 2, height - 37, UiKit.SUBTLE);
-        } else if (!tagBox.visible) {
+        } else if (!GuiCompat.isVisible(tagBox)) {
             List<String> tags = meta.tags(name);
             Component line = tags.isEmpty() ? Component.translatable("sirius_ui.screenshots.no_tags")
                     : Component.literal("#" + String.join("  #", tags));
@@ -419,8 +422,8 @@ public class ScreenshotManagerScreen extends Screen {
                 switch (key) {
                     case "favorite" -> meta.toggleFavorite(name);
                     case "tags" -> {
-                        tagBox.visible = !tagBox.visible;
-                        if (tagBox.visible) {
+                        GuiCompat.setVisible(tagBox, !GuiCompat.isVisible(tagBox));
+                        if (GuiCompat.isVisible(tagBox)) {
                             tagBox.setValue(String.join(", ", meta.tags(name)));
                             setFocused(tagBox);
                             tagBox.setFocused(true);
@@ -433,7 +436,7 @@ public class ScreenshotManagerScreen extends Screen {
                     case "crop" -> {
                         cropping = true;
                         cropX0 = cropX1 = cropY0 = cropY1 = 0;
-                        tagBox.visible = false;
+                        GuiCompat.setVisible(tagBox, false);
                     }
                     case "save_crop" -> { if (hasCropSelection()) saveCrop(); }
                     case "cancel_crop" -> cropping = false;
@@ -464,7 +467,7 @@ public class ScreenshotManagerScreen extends Screen {
                 }
                 meta.move(file.getFileName().toString(), null);
                 Thumb t = thumbs.remove(file);
-                if (t != null && t.id != null) Minecraft.getInstance().getTextureManager().release(t.id);
+                if (t != null && t.id != null) DynamicImage.release(t.id);
                 closeViewer();
                 refresh();
             }
@@ -475,12 +478,12 @@ public class ScreenshotManagerScreen extends Screen {
 
     private void saveTags() {
         if (viewing >= 0 && viewing < files.size()) meta.setTags(files.get(viewing).getFileName().toString(), tagBox.getValue());
-        tagBox.visible = false;
+        GuiCompat.setVisible(tagBox, false);
         setFocused(null);
     }
 
     private void closeViewer() {
-        if (tagBox != null && tagBox.visible) saveTags();
+        if (tagBox != null && GuiCompat.isVisible(tagBox)) saveTags();
         releaseViewer();
         cropping = false;
         viewing = -1;
@@ -493,7 +496,7 @@ public class ScreenshotManagerScreen extends Screen {
         if (event.button() != com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT) return super.mouseClicked(event, doubleClick);
         double mx = event.x(), my = event.y();
         if (viewing >= 0) {
-            if (tagBox.visible && tagBox.isMouseOver(mx, my)) return super.mouseClicked(event, doubleClick);
+            if (GuiCompat.isVisible(tagBox) && tagBox.isMouseOver(mx, my)) return super.mouseClicked(event, doubleClick);
             if (viewerClick(mx, my)) { if (!cropDragging) click(); return true; }
             return super.mouseClicked(event, doubleClick);
         }
@@ -549,7 +552,7 @@ public class ScreenshotManagerScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (viewing >= 0 && tagBox.visible) {
+        if (viewing >= 0 && GuiCompat.isVisible(tagBox)) {
             if (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_RETURN || event.isEscape()) {
                 saveTags();
                 return true;
@@ -579,7 +582,7 @@ public class ScreenshotManagerScreen extends Screen {
     public void onClose() {
         // Free every texture this screen uploaded (not in removed(): the delete confirmation also "removes" this screen)
         for (Thumb t : thumbs.values()) {
-            if (t.id != null) Minecraft.getInstance().getTextureManager().release(t.id);
+            if (t.id != null) DynamicImage.release(t.id);
         }
         thumbs.clear();
         releaseViewer();

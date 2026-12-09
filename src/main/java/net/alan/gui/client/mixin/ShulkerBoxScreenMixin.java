@@ -2,7 +2,9 @@ package net.alan.gui.client.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-//? if >=26.3 {
+//? if >=26.4 {
+/*import net.minecraft.client.gui.GuiPipeline;
+*///?} else if >=26.3 {
 /*import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 *///?} else {
 import com.mojang.blaze3d.pipeline.RenderPipeline;
@@ -21,7 +23,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(ShulkerBoxScreen.class)
 public abstract class ShulkerBoxScreenMixin {
     @WrapOperation(method = "extractBackground", at = @At(value = "INVOKE", target = MixinTargets.BLIT_TEXTURE))
-    private void sirius$styledBackground(GuiGraphicsExtractor graphics, RenderPipeline pipeline, Identifier texture,
+    private void sirius$styledBackground(GuiGraphicsExtractor graphics, /*? if >=26.4 {*//*GuiPipeline*//*?} else {*/RenderPipeline/*?}*/ pipeline, Identifier texture,
                                          int x, int y, float u, float v, int w, int h, int texW, int texH,
                                          Operation<Void> original) {
         ContainerStyle style = ((ContainerStyleHolder) this).sirius$getContainerStyle();

@@ -16,7 +16,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -79,11 +78,11 @@ public class ArrowSwitchWidget extends BaseWidget {
         if (!this.values.isEmpty()) {
             if (optionKey != null) {
                 int idx = OptionBinder.getCycleOptionIndex(optionKey, this.values, minecraft.options);
-                this.currentIndex = Mth.clamp(idx, 0, this.values.size() - 1);
+                this.currentIndex = Math.clamp(idx, 0, this.values.size() - 1);
             } else if (this.member.containsKey("current_index")) {
                 try {
                     int idx = Integer.parseInt(this.member.get("current_index"));
-                    this.currentIndex = Mth.clamp(idx, 0, this.values.size() - 1);
+                    this.currentIndex = Math.clamp(idx, 0, this.values.size() - 1);
                 } catch (NumberFormatException ignored) {
                     this.currentIndex = 0;
                 }

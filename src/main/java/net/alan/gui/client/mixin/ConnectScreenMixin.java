@@ -25,11 +25,12 @@ public abstract class ConnectScreenMixin extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void extractBackground(GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float delta/*?}*/) {
+        /*? if >=26.4 {*//*int mouseX = graphics.mouseX(), mouseY = graphics.mouseY(); float delta = graphics.partialTicks();*//*?}*/
         if (LoadingStyle.enabled()) {
             LoadingStyle.backgroundOnly(graphics, width, height);
         } else {
-            super.extractBackground(graphics, mouseX, mouseY, delta);
+            super.extractBackground(graphics/*? if <26.4 {*/, mouseX, mouseY, delta/*?}*/);
         }
     }
 
@@ -50,7 +51,8 @@ public abstract class ConnectScreenMixin extends Screen {
     }
 
     @Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
-    private void sirius$render(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+    private void sirius$render(GuiGraphicsExtractor g/*? if <26.4 {*/, int mouseX, int mouseY, float delta/*?}*/, CallbackInfo ci) {
+        /*? if >=26.4 {*//*int mouseX = g.mouseX(), mouseY = g.mouseY(); float delta = g.partialTicks();*//*?}*/
         if (!LoadingStyle.enabled()) return;
         ci.cancel();
 
@@ -67,6 +69,6 @@ public abstract class ConnectScreenMixin extends Screen {
         LoadingStyle.busyBar(g, cx - 100, textY + 14, cx + 100, textY + 22, now);
 
         // Vanilla's Cancel button and any widgets other mods add
-        super.extractRenderState(g, mouseX, mouseY, delta);
+        super.extractRenderState(g/*? if <26.4 {*/, mouseX, mouseY, delta/*?}*/);
     }
 }

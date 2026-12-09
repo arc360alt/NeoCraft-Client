@@ -1,5 +1,6 @@
 package net.alan.gui.hud.screen;
 
+import net.alan.gui.util.GuiCompat;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.alan.gui.hud.module.WaypointsModule;
 import net.alan.gui.hud.waypoint.Waypoint;
@@ -45,7 +46,7 @@ public class WaypointsScreen extends Screen {
     protected void init() {
         nameBox = new EditBox(font, 0, 0, 150, 14, Component.translatable("sirius_ui.waypoints.name"));
         nameBox.setMaxLength(32);
-        nameBox.visible = false;
+        GuiCompat.setVisible(nameBox, false);
         addRenderableWidget(nameBox);
         if (renaming != null) startRename(renaming);
     }
@@ -63,12 +64,14 @@ public class WaypointsScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+    public void extractBackground(GuiGraphicsExtractor g/*? if <26.4 {*/, int mouseX, int mouseY, float delta/*?}*/) {
+        /*? if >=26.4 {*//*int mouseX = g.mouseX(), mouseY = g.mouseY(); float delta = g.partialTicks();*//*?}*/
         UiKit.backdrop(g, width, height, true);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor g/*? if <26.4 {*/, int mx, int my, float delta/*?}*/) {
+        /*? if >=26.4 {*//*int mx = g.mouseX(), my = g.mouseY(); float delta = g.partialTicks();*//*?}*/
         UiKit.header(g, width, title, mx, my);
         Minecraft mc = Minecraft.getInstance();
         boolean inWorld = mc.player != null && mc.level != null;
@@ -91,7 +94,7 @@ public class WaypointsScreen extends Screen {
         }
 
         if (pendingDelete != null && System.currentTimeMillis() - pendingDeleteAt > 3000) pendingDelete = null;
-        nameBox.visible = false;
+        GuiCompat.setVisible(nameBox, false);
 
         g.enableScissor(panelX(), listTop() + 2, panelX() + panelW(), listBottom() - 2);
         String dim = inWorld ? mc.level.dimension().identifier().toString() : "";
@@ -109,7 +112,7 @@ public class WaypointsScreen extends Screen {
 
             int textX = x + 18;
             if (w == renaming) {
-                nameBox.visible = true;
+                GuiCompat.setVisible(nameBox, true);
                 nameBox.setRectangle(Math.min(160, right() - 70 - textX), 12, textX, y + 1);
             } else {
                 int nameColor = here ? UiKit.TEXT : UiKit.SUBTLE;
@@ -134,7 +137,7 @@ public class WaypointsScreen extends Screen {
         g.disableScissor();
 
         UiKit.button(g, width / 2 - 50, height - 26, 100, 20, Component.translatable("sirius_ui.client.done"), mx, my, true);
-        super.extractRenderState(g, mx, my, delta);
+        super.extractRenderState(g/*? if <26.4 {*/, mx, my, delta/*?}*/);
     }
 
     private String fit(String text, int maxWidth) {
@@ -157,7 +160,7 @@ public class WaypointsScreen extends Screen {
     private void startRename(Waypoint w) {
         renaming = w;
         nameBox.setValue(w.name);
-        nameBox.visible = true;
+        GuiCompat.setVisible(nameBox, true);
         setFocused(nameBox);
         nameBox.setFocused(true);
     }
@@ -169,7 +172,7 @@ public class WaypointsScreen extends Screen {
             WaypointStore.save();
         }
         renaming = null;
-        nameBox.visible = false;
+        GuiCompat.setVisible(nameBox, false);
         nameBox.setFocused(false);
         setFocused(null);
     }
@@ -232,7 +235,7 @@ public class WaypointsScreen extends Screen {
             }
             if (event.key() == InputConstants.KEY_ESCAPE) {
                 renaming = null;
-                nameBox.visible = false;
+                GuiCompat.setVisible(nameBox, false);
                 setFocused(null);
                 return true;
             }

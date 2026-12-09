@@ -6,6 +6,9 @@ import net.minecraft.client.gui.components.toasts.ToastManager;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.Holder;
+import net.minecraft.sounds.SoundEvent;
 
 import java.nio.file.Path;
 
@@ -39,6 +42,24 @@ public final class McCompat {
         *///?} else {
         return Minecraft.getInstance().options.hideGui;
         //?}
+    }
+
+    /** A UI sound (26.4 takes only holders and always wants pitch and volume). */
+    public static SimpleSoundInstance uiSound(Holder<SoundEvent> sound, float pitch, float volume) {
+        //? if >=26.4 {
+        /*return SimpleSoundInstance.forUI(sound, pitch, volume);
+        *///?} else {
+        return SimpleSoundInstance.forUI(sound.value(), pitch, volume);
+        //?}
+    }
+
+    /** A UI sound at vanilla's default UI volume (0.25). */
+    public static SimpleSoundInstance uiSound(Holder<SoundEvent> sound, float pitch) {
+        return uiSound(sound, pitch, 0.25F);
+    }
+
+    public static SimpleSoundInstance uiSound(SoundEvent sound, float pitch) {
+        return uiSound(Holder.direct(sound), pitch, 0.25F);
     }
 
     public static ToastManager toastManager() {

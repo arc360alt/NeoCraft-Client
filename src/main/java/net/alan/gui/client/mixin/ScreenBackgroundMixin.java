@@ -15,7 +15,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Screen.class)
 public abstract class ScreenBackgroundMixin {
     @Inject(method = "extractBackground", at = @At("HEAD"), cancellable = true)
-    private void sirius$loadingBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+    private void sirius$loadingBackground(GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float delta/*?}*/, CallbackInfo ci) {
+        /*? if >=26.4 {*//*int mouseX = graphics.mouseX(), mouseY = graphics.mouseY(); float delta = graphics.partialTicks();*//*?}*/
         Object self = this;
         if ((self instanceof ProgressScreen || self instanceof ConnectScreen || self instanceof GenericWaitingScreen)
                 && LoadingStyle.enabled()) {

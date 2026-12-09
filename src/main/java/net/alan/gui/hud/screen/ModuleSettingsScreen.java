@@ -65,12 +65,14 @@ public class ModuleSettingsScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+    public void extractBackground(GuiGraphicsExtractor g/*? if <26.4 {*/, int mouseX, int mouseY, float delta/*?}*/) {
+        /*? if >=26.4 {*//*int mouseX = g.mouseX(), mouseY = g.mouseY(); float delta = g.partialTicks();*//*?}*/
         UiKit.backdrop(g, width, height, true);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor g/*? if <26.4 {*/, int mx, int my, float delta/*?}*/) {
+        /*? if >=26.4 {*//*int mx = g.mouseX(), my = g.mouseY(); float delta = g.partialTicks();*//*?}*/
         UiKit.header(g, width, title, mx, my);
         List<Row> rows = rows();
         int contentH = (rows.size() + firstRow()) * ROW_H + 12;
@@ -110,7 +112,7 @@ public class ModuleSettingsScreen extends Screen {
         int bw = 100;
         UiKit.button(g, width / 2 - bw - 4, height - 26, bw, 20, Component.translatable("sirius_ui.client.reset"), mx, my, true);
         UiKit.button(g, width / 2 + 4, height - 26, bw, 20, Component.translatable("sirius_ui.client.done"), mx, my, true);
-        super.extractRenderState(g, mx, my, delta);
+        super.extractRenderState(g/*? if <26.4 {*/, mx, my, delta/*?}*/);
     }
 
     private void drawControl(GuiGraphicsExtractor g, Setting<?> s, int x, int y, int mx, int my) {

@@ -6,7 +6,7 @@ pluginManagement {
         gradlePluginPortal()
     }
     plugins {
-        id("net.fabricmc.fabric-loom") version "1.18.3"
+        id("net.fabricmc.fabric-loom") version "1.19.7"
     }
 }
 
@@ -19,7 +19,7 @@ stonecutter {
     create(rootProject) {
         // One jar per group of Minecraft versions that share the same code.
         // "26.1" covers 26.1, 26.1.1 and 26.1.2.
-        versions("26.1", "26.2", "26.3")
+        versions("26.1", "26.2", "26.3", "26.4")
         vcsVersion = "26.1"
     }
 }

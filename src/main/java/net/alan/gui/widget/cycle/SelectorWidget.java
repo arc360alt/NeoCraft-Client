@@ -16,7 +16,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -81,11 +80,11 @@ public class SelectorWidget extends BaseWidget {
             if (optionKey != null) {
                 List<CycleValue> values = this.segments.stream().map(SegmentDef::toCycleValue).toList();
                 int idx = OptionBinder.getCycleOptionIndex(optionKey, values, minecraft.options);
-                this.currentIndex = Mth.clamp(idx, 0, this.segments.size() - 1);
+                this.currentIndex = Math.clamp(idx, 0, this.segments.size() - 1);
             } else if (this.member.containsKey("current_index")) {
                 try {
                     int idx = Integer.parseInt(this.member.get("current_index"));
-                    this.currentIndex = Mth.clamp(idx, 0, this.segments.size() - 1);
+                    this.currentIndex = Math.clamp(idx, 0, this.segments.size() - 1);
                 } catch (NumberFormatException ignored) {
                     this.currentIndex = 0;
                 }

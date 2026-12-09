@@ -1,5 +1,6 @@
 package net.alan.gui.hud.screen;
 
+import net.alan.gui.util.GuiCompat;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.alan.gui.hud.ClientModules;
 import net.alan.gui.hud.module.KeystrokesModule;
@@ -60,7 +61,7 @@ public class KeystrokesEditorScreen extends Screen {
 
     private void select(KeyListSetting.Entry entry) {
         selected = entry;
-        aliasBox.visible = entry != null;
+        GuiCompat.setVisible(aliasBox, entry != null);
         // Unfocus through the screen: unfocusing only the box leaves the screen thinking it is still
         // focused, and the next click on the box would then not focus it again
         setFocused(null);
@@ -95,12 +96,14 @@ public class KeystrokesEditorScreen extends Screen {
     private int slotH(boolean thin) { return Math.round((thin ? KeystrokesModule.THIN : KeystrokesModule.KEY) * scale); }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+    public void extractBackground(GuiGraphicsExtractor g/*? if <26.4 {*/, int mouseX, int mouseY, float delta/*?}*/) {
+        /*? if >=26.4 {*//*int mouseX = g.mouseX(), mouseY = g.mouseY(); float delta = g.partialTicks();*//*?}*/
         UiKit.backdrop(g, width, height, true);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor g/*? if <26.4 {*/, int mx, int my, float delta/*?}*/) {
+        /*? if >=26.4 {*//*int mx = g.mouseX(), my = g.mouseY(); float delta = g.partialTicks();*//*?}*/
         UiKit.header(g, width, title, mx, my);
         List<Slot> slots = module.slots();
         computeGrid(slots);
@@ -147,7 +150,7 @@ public class KeystrokesEditorScreen extends Screen {
             g.fill(0, 0, width, height, 0xB0000000);
             UiKit.centered(g, Component.translatable("sirius_ui.client.press_key"), width / 2, height / 2 - 4, UiKit.TEXT);
         }
-        super.extractRenderState(g, mx, my, delta);
+        super.extractRenderState(g/*? if <26.4 {*/, mx, my, delta/*?}*/);
     }
 
     private void drawPanel(GuiGraphicsExtractor g, int mx, int my) {

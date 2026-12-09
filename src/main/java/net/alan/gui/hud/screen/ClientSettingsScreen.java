@@ -1,5 +1,6 @@
 package net.alan.gui.hud.screen;
 
+import net.alan.gui.util.GuiCompat;
 import net.alan.gui.hud.ClientModules;
 import net.alan.gui.hud.HudModule;
 import net.alan.gui.util.McCompat;
@@ -98,18 +99,20 @@ public class ClientSettingsScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+    public void extractBackground(GuiGraphicsExtractor g/*? if <26.4 {*/, int mouseX, int mouseY, float delta/*?}*/) {
+        /*? if >=26.4 {*//*int mouseX = g.mouseX(), mouseY = g.mouseY(); float delta = g.partialTicks();*//*?}*/
         UiKit.backdrop(g, width, height, true);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor g/*? if <26.4 {*/, int mouseX, int mouseY, float delta/*?}*/) {
+        /*? if >=26.4 {*//*int mouseX = g.mouseX(), mouseY = g.mouseY(); float delta = g.partialTicks();*//*?}*/
         UiKit.header(g, width, title, mouseX, mouseY);
 
         for (String t : tabs()) {
             UiKit.tab(g, tabX(t), 34, tabWidth(t), 18, Component.translatable("sirius_ui.client.tab." + t), t.equals(tab), mouseX, mouseY);
         }
-        search.visible = !videoTab();
+        GuiCompat.setVisible(search, !videoTab());
 
         if (videoTab()) {
             renderVideo(g, mouseX, mouseY);
@@ -125,7 +128,7 @@ public class ClientSettingsScreen extends Screen {
         Component credits = creditsLabel(mouseX, mouseY);
         g.text(font, credits, creditsX(), height - 20, creditsHovered(mouseX, mouseY) ? UiKit.TEXT : UiKit.MUTED, false);
 
-        super.extractRenderState(g, mouseX, mouseY, delta);
+        super.extractRenderState(g/*? if <26.4 {*/, mouseX, mouseY, delta/*?}*/);
     }
 
     private void renderModules(GuiGraphicsExtractor g, int mouseX, int mouseY) {
@@ -339,7 +342,7 @@ public class ClientSettingsScreen extends Screen {
 
     public static void click() {
         net.minecraft.client.Minecraft.getInstance().getSoundManager().play(
-                net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                net.alan.gui.util.McCompat.uiSound(net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1.0F));
     }
 
     @Override

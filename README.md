@@ -17,7 +17,7 @@ NeoCraft UI builds on SIRIUS Ui, a UI mod powered by a **JSON-driven widget syst
 
 ## Installation
 
-Requires Fabric Loader, [Fabric API](https://modrinth.com/mod/fabric-api) and Java 25. Builds are available for Minecraft 26.1, 26.2 and 26.3.
+Requires Fabric Loader, [Fabric API](https://modrinth.com/mod/fabric-api) and Java 25. Builds are available for Minecraft 26.1, 26.2, 26.3 and 26.4.
 
 1. Download the jar for your Minecraft version from the [Releases](https://github.com/arc360alt/NeoCraft-Client/releases) page
 2. Put it in your `.minecraft/mods/` folder

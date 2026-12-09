@@ -16,7 +16,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.alan.gui.render.DynamicImage;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -322,7 +322,7 @@ public class DynamicListWidget extends BaseWidget {
             int effectiveW = searchBoxW > 0 ? searchBoxW : Math.max(1, dim.w - searchBoxX * 2);
             searchBox.setRectangle(effectiveW, Math.max(1, searchBoxH),
                     listX + searchBoxX, listY + searchBoxY);
-            searchBox.extractRenderState(graphics, mouseX, mouseY, delta);
+            searchBox.extractRenderState(graphics/*? if <26.4 {*/, mouseX, mouseY, delta/*?}*/);
         }
 
         int listContentY = listY + searchOffset;
@@ -531,7 +531,7 @@ public class DynamicListWidget extends BaseWidget {
                 String hash = Integer.toHexString(path.hashCode());
                 Identifier loc = Identifier.withDefaultNamespace(
                         "dynamic_list_icon/" + hash);
-                textureManager.register(loc, new DynamicTexture(loc::toString, iconImage));
+                DynamicImage.of(loc, iconImage);
                 return loc;
             } catch (Exception e) {
                 return null;

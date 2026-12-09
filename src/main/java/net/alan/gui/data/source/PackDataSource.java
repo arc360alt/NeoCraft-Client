@@ -5,7 +5,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.packs.PackSelectionModel;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.alan.gui.render.DynamicImage;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -200,7 +200,7 @@ public class PackDataSource {
                 );
                 try (InputStream inputStream = supplier.get()) {
                     NativeImage nativeImage = NativeImage.read(inputStream);
-                    textureManager.register(loc, new DynamicTexture(loc::toString, nativeImage));
+                    DynamicImage.of(loc, nativeImage);
                     return loc;
                 }
             }

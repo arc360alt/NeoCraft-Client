@@ -4,7 +4,6 @@ import net.alan.gui.data.CycleValue;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 
 import java.util.List;
@@ -15,7 +14,7 @@ public class OptionBinder {
     public static void syncSlider(String optionKey, double ratio,
                                   double min, double max,
                                   Map<String, String> vars, Options opts) {
-        double value = min + Mth.clamp(ratio, 0.0, 1.0) * (max - min);
+        double value = min + Math.clamp(ratio, 0.0, 1.0) * (max - min);
         setOptionValue(optionKey, value, opts);
         vars.put("display_value", formatValue(optionKey, value));
     }

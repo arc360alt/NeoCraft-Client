@@ -58,7 +58,8 @@ public abstract class PauseScreenMixin extends Screen {
     }
 
     @Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
-    private void onRender(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+    private void onRender(GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float delta/*?}*/, CallbackInfo ci) {
+        /*? if >=26.4 {*//*int mouseX = graphics.mouseX(), mouseY = graphics.mouseY(); float delta = graphics.partialTicks();*//*?}*/
         if (alan$isActive()) {
             alan$uiRenderer.render(graphics, mouseX, mouseY, delta);
             ci.cancel();
@@ -66,7 +67,8 @@ public abstract class PauseScreenMixin extends Screen {
     }
 
     @Inject(method = "extractBackground", at = @At("HEAD"), cancellable = true)
-    private void onBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+    private void onBackground(GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float delta/*?}*/, CallbackInfo ci) {
+        /*? if >=26.4 {*//*int mouseX = graphics.mouseX(), mouseY = graphics.mouseY(); float delta = graphics.partialTicks();*//*?}*/
         if (alan$isActive()) {
             ci.cancel();
         }

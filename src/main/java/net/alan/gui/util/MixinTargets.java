@@ -7,10 +7,28 @@ package net.alan.gui.util;
 public final class MixinTargets {
     private MixinTargets() {}
 
-    //? if >=26.3 {
+    //? if >=26.4 {
+    /*private static final String PIPELINE = "Lnet/minecraft/client/gui/GuiPipeline;";
+    *///?} else if >=26.3 {
     /*private static final String PIPELINE = "Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;";
     *///?} else {
     private static final String PIPELINE = "Lcom/mojang/blaze3d/pipeline/RenderPipeline;";
+    //?}
+
+    /** Arguments of Screen#extractRenderState / #extractBackground (mouse and tick moved into the graphics in 26.4). */
+    //? if >=26.4 {
+    /*public static final String EXTRACT_ARGS = "(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V";
+    public static final String DEFERRED_ARGS = "()V";
+    *///?} else {
+    public static final String EXTRACT_ARGS = "(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V";
+    public static final String DEFERRED_ARGS = "(IIF)V";
+    //?}
+
+    /** DebugScreenEntryList#isCurrentlyEnabled (entries are keyed by ResourceKey since 26.4). */
+    //? if >=26.4 {
+    /*public static final String DEBUG_ENTRY_ENABLED = "Lnet/minecraft/client/gui/components/debug/DebugScreenEntryList;isCurrentlyEnabled(Lnet/minecraft/resources/ResourceKey;)Z";
+    *///?} else {
+    public static final String DEBUG_ENTRY_ENABLED = "Lnet/minecraft/client/gui/components/debug/DebugScreenEntryList;isCurrentlyEnabled(Lnet/minecraft/resources/Identifier;)Z";
     //?}
 
     /** Draws the outline around the targeted block (renamed and re-parameterised in 26.2). */

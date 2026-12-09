@@ -15,7 +15,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ChatScreen.class)
 public abstract class ChatScreenMixin {
     @Inject(method = "extractRenderState", at = @At("TAIL"))
-    private void sirius$sleepingText(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+    private void sirius$sleepingText(GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float delta/*?}*/, CallbackInfo ci) {
+        /*? if >=26.4 {*//*int mouseX = graphics.mouseX(), mouseY = graphics.mouseY(); float delta = graphics.partialTicks();*//*?}*/
         if (!((Object) this instanceof InBedChatScreen) || !Config.ENABLE_CUSTOM_UI.get()) return;
         Minecraft mc = Minecraft.getInstance();
         Component text = Component.translatable("sirius_ui.sleeping.through_night");

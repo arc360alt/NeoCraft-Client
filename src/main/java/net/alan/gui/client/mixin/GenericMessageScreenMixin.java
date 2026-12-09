@@ -18,7 +18,8 @@ public abstract class GenericMessageScreenMixin extends Screen {
     }
 
     @Inject(method = "extractBackground", at = @At("HEAD"), cancellable = true)
-    private void sirius$background(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+    private void sirius$background(GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float delta/*?}*/, CallbackInfo ci) {
+        /*? if >=26.4 {*//*int mouseX = graphics.mouseX(), mouseY = graphics.mouseY(); float delta = graphics.partialTicks();*//*?}*/
         if (LoadingStyle.enabled()) {
             LoadingStyle.background(graphics, width, height);
             ci.cancel();

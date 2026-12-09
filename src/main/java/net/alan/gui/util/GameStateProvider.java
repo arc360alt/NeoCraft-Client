@@ -21,7 +21,14 @@ public class GameStateProvider {
             case "game.is_dedicated_server" -> (mc.getConnection() != null && !McCompat.isSingleplayer() && !mc.hasSingleplayerServer()) ? 1 : 0;
             case "game.is_hardcore" -> mc.level != null && mc.level.getLevelData().isHardcore() ? 1 : 0;
             case "game.is_flat" -> 0; // ClientLevelData 未暴露 isFlat，客户端无法获取
+            //? if >=26.4 {
+            /*// 26.4 dropped Level#isDebug; the debug world type can only be seen through the integrated server
+            case "game.is_debug" -> mc.level != null && mc.getSingleplayerServer() != null
+                    && mc.getSingleplayerServer().overworld().getChunkSource().getGenerator()
+                    instanceof net.minecraft.world.level.levelgen.DebugLevelSource ? 1 : 0;
+            *///?} else {
             case "game.is_debug" -> mc.level != null && mc.level.isDebug() ? 1 : 0;
+            //?}
             case "game.is_demo" -> mc.isDemo() ? 1 : 0;
             case "game.is_paused" -> mc.isPaused() ? 1 : 0;
 

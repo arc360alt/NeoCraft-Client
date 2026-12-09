@@ -106,7 +106,7 @@ public final class ItemsOverlay {
 
     /** Fabric clears a screen's events on every init, so they are registered again each time. */
     private void hook() {
-        ScreenEvents.afterExtract(screen).register((s, g, mx, my, delta) -> render(g, delta));
+        ScreenEvents.afterExtract(screen).register((s, g/*? if <26.4 {*/, mx, my, delta/*?}*/) -> render(g, /*? if >=26.4 {*//*g.partialTicks()*//*?} else {*/delta/*?}*/));
         ScreenMouseEvents.allowMouseClick(screen).register((s, e) -> !mouseClicked(e));
         ScreenMouseEvents.allowMouseRelease(screen).register((s, e) -> !mouseReleased());
         ScreenMouseEvents.allowMouseDrag(screen).register((s, e, dx, dy) -> !mouseDragged(e.y()));
@@ -192,7 +192,7 @@ public final class ItemsOverlay {
         Theme.box(g, searchX, searchY, searchX + searchW, searchY + SEARCH_H, focused ? UiKit.accent() : Theme.remap(0xFF2A2E36));
         Theme.box(g, searchX + 1, searchY + 1, searchX + searchW - 1, searchY + SEARCH_H - 1, Theme.remap(0xFF0E1014));
         search.setRectangle(searchW - 8, SEARCH_H - 4, searchX + 4, searchY + 3);
-        search.extractRenderState(g, mx, my, delta);
+        search.extractRenderState(g/*? if <26.4 {*/, mx, my, delta/*?}*/);
 
         // Item grid: only the visible rows are drawn, however long the list is
         ItemStack hovered = null;
@@ -377,7 +377,12 @@ public final class ItemsOverlay {
         double[] m = mouse();
         ItemStack stack = itemAt(m[0], m[1]);
         if (!stack.isEmpty()) return stack;
+        //? if >=26.4 {
+        /*var widget = ((AbstractContainerScreenAccessor) screen).sirius$getHoveredSlot();
+        Slot slot = widget == null ? null : widget.slot();
+        *///?} else {
         Slot slot = ((AbstractContainerScreenAccessor) screen).sirius$getHoveredSlot();
+        //?}
         return slot != null && slot.hasItem() ? slot.getItem() : ItemStack.EMPTY;
     }
 

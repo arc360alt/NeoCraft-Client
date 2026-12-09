@@ -12,7 +12,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.network.chat.Component;
 
 import java.util.ArrayList;
@@ -46,7 +45,7 @@ public class SliderWidget extends BaseWidget {
         // 初始化：??Minecraft options 读取当前真实值（必须在创??text child 之前??
         if (sliderProps.optionKey() != null) {
             double currentValue = OptionBinder.getOptionRawValue(sliderProps.optionKey(), minecraft.options);
-            this.currentRatio = Mth.clamp(
+            this.currentRatio = Math.clamp(
                     (currentValue - sliderProps.min()) / (sliderProps.max() - sliderProps.min()),
                     0.0, 1.0
             );
@@ -300,12 +299,12 @@ public class SliderWidget extends BaseWidget {
 
     private void setValue(double ratio) {
         double oldRatio = this.currentRatio;
-        this.currentRatio = Mth.clamp(ratio, 0.0, 1.0);
+        this.currentRatio = Math.clamp(ratio, 0.0, 1.0);
         if (oldRatio != this.currentRatio && sliderProps.step() > 0 && !isDragging) {
             double value = sliderProps.min() + currentRatio * (sliderProps.max() - sliderProps.min());
             value = Math.round(value / sliderProps.step()) * sliderProps.step();
             currentRatio = (value - sliderProps.min()) / (sliderProps.max() - sliderProps.min());
-            currentRatio = Mth.clamp(currentRatio, 0.0, 1.0);
+            currentRatio = Math.clamp(currentRatio, 0.0, 1.0);
         }
         if (oldRatio != this.currentRatio) {
             playValueChangeSound();
@@ -323,7 +322,7 @@ public class SliderWidget extends BaseWidget {
             double value = sliderProps.min() + currentRatio * (sliderProps.max() - sliderProps.min());
             value = Math.round(value / sliderProps.step()) * sliderProps.step();
             currentRatio = (value - sliderProps.min()) / (sliderProps.max() - sliderProps.min());
-            currentRatio = Mth.clamp(currentRatio, 0.0, 1.0);
+            currentRatio = Math.clamp(currentRatio, 0.0, 1.0);
         }
     }
 

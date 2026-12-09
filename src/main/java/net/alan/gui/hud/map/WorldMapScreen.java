@@ -100,7 +100,8 @@ public class WorldMapScreen extends Screen {
     // ---- drawing ----
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+    public void extractBackground(GuiGraphicsExtractor g/*? if <26.4 {*/, int mouseX, int mouseY, float delta/*?}*/) {
+        /*? if >=26.4 {*//*int mouseX = g.mouseX(), mouseY = g.mouseY(); float delta = g.partialTicks();*//*?}*/
         g.fill(0, 0, width, height, 0xFF0B0C0F);
     }
 
@@ -111,7 +112,8 @@ public class WorldMapScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor g/*? if <26.4 {*/, int mouseX, int mouseY, float delta/*?}*/) {
+        /*? if >=26.4 {*//*int mouseX = g.mouseX(), mouseY = g.mouseY(); float delta = g.partialTicks();*//*?}*/
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) {
             onClose();
@@ -133,7 +135,7 @@ public class WorldMapScreen extends Screen {
             g.nextStratum();
             dialog.render(g, mouseX, mouseY);
         }
-        super.extractRenderState(g, mouseX, mouseY, delta);
+        super.extractRenderState(g/*? if <26.4 {*/, mouseX, mouseY, delta/*?}*/);
     }
 
     private void drawTerrain(GuiGraphicsExtractor g) {

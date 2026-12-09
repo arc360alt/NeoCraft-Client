@@ -68,12 +68,13 @@ public abstract class InventorySearchMixin extends Screen {
     }
 
     @Inject(method = "extractRenderState", at = @At("HEAD"))
-    private void sirius$follow(GuiGraphicsExtractor g, int mx, int my, float delta, CallbackInfo ci) {
+    private void sirius$follow(GuiGraphicsExtractor g/*? if <26.4 {*/, int mx, int my, float delta/*?}*/, CallbackInfo ci) {
+        /*? if >=26.4 {*//*int mx = g.mouseX(), my = g.mouseY(); float delta = g.partialTicks();*//*?}*/
         if (sirius$search != null) sirius$place();
     }
 
     @Inject(method = "extractSlots", at = @At("TAIL"))
-    private void sirius$dimSlots(GuiGraphicsExtractor g, int mx, int my, CallbackInfo ci) {
+    private void sirius$dimSlots(GuiGraphicsExtractor g/*? if <26.4 {*/, int mx, int my/*?}*/, CallbackInfo ci) {
         if (sirius$search == null) return;
         String query = sirius$search.getValue();
         if (query.isBlank()) return;
@@ -81,17 +82,23 @@ public abstract class InventorySearchMixin extends Screen {
         boolean dimEmpty = module == null || module.dimEmpty.get();
         g.nextStratum();
         int accent = 0xFF000000 | (Theme.accent() & 0xFFFFFF);
+        // Slots were drawn relative to the container before 26.4, in screen space since
+        //? if >=26.4 {
+        /*int ox = leftPos, oy = topPos;
+        *///?} else {
+        int ox = 0, oy = 0;
+        //?}
         for (Slot slot : menu.slots) {
             if (!slot.isActive()) continue;
             boolean has = slot.hasItem();
             if (has && InventorySearchModule.matches(slot.getItem(), query)) {
-                int x = slot.x, y = slot.y;
+                int x = ox + slot.x, y = oy + slot.y;
                 g.fill(x - 1, y - 1, x + 17, y, accent);
                 g.fill(x - 1, y + 16, x + 17, y + 17, accent);
                 g.fill(x - 1, y, x, y + 16, accent);
                 g.fill(x + 16, y, x + 17, y + 16, accent);
             } else if (has || dimEmpty) {
-                g.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, 0xB0101010);
+                g.fill(ox + slot.x, oy + slot.y, ox + slot.x + 16, oy + slot.y + 16, 0xB0101010);
             }
         }
     }

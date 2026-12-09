@@ -34,12 +34,14 @@ public class CreditsScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+    public void extractBackground(GuiGraphicsExtractor g/*? if <26.4 {*/, int mouseX, int mouseY, float delta/*?}*/) {
+        /*? if >=26.4 {*//*int mouseX = g.mouseX(), mouseY = g.mouseY(); float delta = g.partialTicks();*//*?}*/
         UiKit.backdrop(g, width, height, true);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor g/*? if <26.4 {*/, int mouseX, int mouseY, float delta/*?}*/) {
+        /*? if >=26.4 {*//*int mouseX = g.mouseX(), mouseY = g.mouseY(); float delta = g.partialTicks();*//*?}*/
         UiKit.header(g, width, title, mouseX, mouseY);
         int cx = width / 2;
         int panelW = Math.min(300, width - 20);
@@ -74,7 +76,7 @@ public class CreditsScreen extends Screen {
         UiKit.button(g, cx - BUTTON_W / 2, sourceButtonY, BUTTON_W, BUTTON_H, Component.translatable("sirius_ui.credits.original_source"), mouseX, mouseY, true);
 
         UiKit.button(g, cx - 60, height - 26, 120, 20, Component.translatable("sirius_ui.client.done"), mouseX, mouseY, true);
-        super.extractRenderState(g, mouseX, mouseY, delta);
+        super.extractRenderState(g/*? if <26.4 {*/, mouseX, mouseY, delta/*?}*/);
     }
 
     private List<FormattedCharSequence> wrap(Component text, int w) {

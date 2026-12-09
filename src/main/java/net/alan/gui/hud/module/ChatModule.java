@@ -70,7 +70,7 @@ public class ChatModule extends HudModule {
         int color = highlightColor.get() & 0xFFFFFF;
         MutableComponent out = Component.empty();
         boolean[] found = {false};
-        message.visit((Style style, String text) -> {
+        message./*? if >=26.4 {*//*visitUnbounded*//*?} else {*/visit/*?}*/((Style style, String text) -> {
             String lower = text.toLowerCase(Locale.ROOT);
             int from = 0;
             int at;
@@ -85,7 +85,7 @@ public class ChatModule extends HudModule {
         }, Style.EMPTY);
         if (!found[0]) return message;
         if (ping.get()) {
-            mc.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(SoundEvents.EXPERIENCE_ORB_PICKUP, 1.4F));
+            mc.getSoundManager().play(net.alan.gui.util.McCompat.uiSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 1.4F));
         }
         return out;
     }

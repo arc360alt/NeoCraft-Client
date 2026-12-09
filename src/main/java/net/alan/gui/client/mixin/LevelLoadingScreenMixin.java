@@ -39,7 +39,8 @@ public abstract class LevelLoadingScreenMixin extends Screen {
     }
 
     @Inject(method = "extractBackground", at = @At("HEAD"), cancellable = true)
-    private void sirius$background(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+    private void sirius$background(GuiGraphicsExtractor graphics/*? if <26.4 {*/, int mouseX, int mouseY, float delta/*?}*/, CallbackInfo ci) {
+        /*? if >=26.4 {*//*int mouseX = graphics.mouseX(), mouseY = graphics.mouseY(); float delta = graphics.partialTicks();*//*?}*/
         if (sirius$styled()) {
             LoadingStyle.backgroundOnly(graphics, width, height);
             ci.cancel();
@@ -47,7 +48,8 @@ public abstract class LevelLoadingScreenMixin extends Screen {
     }
 
     @Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
-    private void sirius$render(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+    private void sirius$render(GuiGraphicsExtractor g/*? if <26.4 {*/, int mouseX, int mouseY, float delta/*?}*/, CallbackInfo ci) {
+        /*? if >=26.4 {*//*int mouseX = g.mouseX(), mouseY = g.mouseY(); float delta = g.partialTicks();*//*?}*/
         if (!sirius$styled()) return;
         ci.cancel();
 
@@ -65,7 +67,7 @@ public abstract class LevelLoadingScreenMixin extends Screen {
         if (view != null) {
             int half = view.radius() * 2 + 2;
             LoadingStyle.frame(g, cx - half - 4, cy - half - 4, half * 2 + 8, half * 2 + 8);
-            LevelLoadingScreen.extractChunksForRendering(g, cx, cy, 2, 0, view);
+            LevelLoadingScreen.extractChunksForRendering(g, cx, cy, 2, 0, view/*? if >=26.4 {*//*, false*//*?}*/);
             top = cy - half - 4;
             bottom = cy + half + 4;
         } else {

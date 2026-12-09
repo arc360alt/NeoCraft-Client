@@ -12,7 +12,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.alan.gui.render.DynamicImage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
@@ -44,7 +44,7 @@ public class MinimapModule extends HudModule {
     private final BooleanSetting coords = add(new BooleanSetting("coords", "sirius_ui.setting.show_coordinates", true));
     private final ColorSetting border = add(new ColorSetting("border", "sirius_ui.setting.border_color", 0xFF111318));
 
-    private DynamicTexture texture;
+    private DynamicImage texture;
     private int ticksUntilUpdate;
     // World position the texture was sampled around
     private double sampledX, sampledZ;
@@ -63,8 +63,7 @@ public class MinimapModule extends HudModule {
         boolean ceiling = mc.level.dimensionType().hasCeiling();
         ticksUntilUpdate = ceiling ? 10 : 4;
         if (texture == null) {
-            texture = new DynamicTexture(() -> "neocraft minimap", RES, RES, false);
-            mc.getTextureManager().register(TEXTURE_ID, texture);
+            texture = DynamicImage.create(TEXTURE_ID, "neocraft minimap", RES, RES);
         }
         sample(mc.level, mc.player, ceiling);
         texture.upload();

@@ -4,7 +4,9 @@ import net.alan.gui.hud.ClientModules;
 import net.alan.gui.hud.VanillaElementModule;
 import net.alan.gui.hud.module.CrosshairModule;
 import net.alan.gui.hud.module.PotionsModule;
+//? if <26.4 {
 import net.minecraft.client.DeltaTracker;
+//?}
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.spongepowered.asm.mixin.Mixin;
@@ -22,9 +24,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(net.minecraft.client.gui.Gui.class)
 //?}
 public abstract class HudMixin {
+    // 26.4 dropped the DeltaTracker from every HUD method; the frame's partial tick lives in the graphics
+    //? if >=26.4 {
+    /*@Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At("TAIL"))
+    *///?} else {
     @Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V", at = @At("TAIL"))
-    private void sirius$drawModules(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
-        ClientModules.render(graphics, deltaTracker.getGameTimeDeltaPartialTick(false));
+    //?}
+    private void sirius$drawModules(GuiGraphicsExtractor graphics/*? if <26.4 {*/, DeltaTracker deltaTracker/*?}*/, CallbackInfo ci) {
+        ClientModules.render(graphics, /*? if >=26.4 {*//*graphics.partialTicks()*//*?} else {*/deltaTracker.getGameTimeDeltaPartialTick(false)/*?}*/);
     }
 
     /** Chat module: keep the chat when leaving a world or server instead of clearing it. */
@@ -49,33 +56,33 @@ public abstract class HudMixin {
     }
 
     @Inject(method = "extractHotbarAndDecorations", at = @At("HEAD"), cancellable = true)
-    private void sirius$hotbarPush(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) { sirius$push("hotbar", graphics, ci); }
+    private void sirius$hotbarPush(GuiGraphicsExtractor graphics/*? if <26.4 {*/, DeltaTracker deltaTracker/*?}*/, CallbackInfo ci) { sirius$push("hotbar", graphics, ci); }
 
     @Inject(method = "extractHotbarAndDecorations", at = @At("RETURN"))
-    private void sirius$hotbarPop(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) { sirius$pop("hotbar", graphics); }
+    private void sirius$hotbarPop(GuiGraphicsExtractor graphics/*? if <26.4 {*/, DeltaTracker deltaTracker/*?}*/, CallbackInfo ci) { sirius$pop("hotbar", graphics); }
 
     @Inject(method = "extractScoreboardSidebar", at = @At("HEAD"), cancellable = true)
-    private void sirius$scoreboardPush(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) { sirius$push("scoreboard", graphics, ci); }
+    private void sirius$scoreboardPush(GuiGraphicsExtractor graphics/*? if <26.4 {*/, DeltaTracker deltaTracker/*?}*/, CallbackInfo ci) { sirius$push("scoreboard", graphics, ci); }
 
     @Inject(method = "extractScoreboardSidebar", at = @At("RETURN"))
-    private void sirius$scoreboardPop(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) { sirius$pop("scoreboard", graphics); }
+    private void sirius$scoreboardPop(GuiGraphicsExtractor graphics/*? if <26.4 {*/, DeltaTracker deltaTracker/*?}*/, CallbackInfo ci) { sirius$pop("scoreboard", graphics); }
 
     @Inject(method = "extractOverlayMessage", at = @At("HEAD"), cancellable = true)
-    private void sirius$actionBarPush(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) { sirius$push("action_bar", graphics, ci); }
+    private void sirius$actionBarPush(GuiGraphicsExtractor graphics/*? if <26.4 {*/, DeltaTracker deltaTracker/*?}*/, CallbackInfo ci) { sirius$push("action_bar", graphics, ci); }
 
     @Inject(method = "extractOverlayMessage", at = @At("RETURN"))
-    private void sirius$actionBarPop(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) { sirius$pop("action_bar", graphics); }
+    private void sirius$actionBarPop(GuiGraphicsExtractor graphics/*? if <26.4 {*/, DeltaTracker deltaTracker/*?}*/, CallbackInfo ci) { sirius$pop("action_bar", graphics); }
 
     @Inject(method = "extractBossOverlay", at = @At("HEAD"), cancellable = true)
-    private void sirius$bossBarPush(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) { sirius$push("boss_bar", graphics, ci); }
+    private void sirius$bossBarPush(GuiGraphicsExtractor graphics/*? if <26.4 {*/, DeltaTracker deltaTracker/*?}*/, CallbackInfo ci) { sirius$push("boss_bar", graphics, ci); }
 
     @Inject(method = "extractBossOverlay", at = @At("RETURN"))
-    private void sirius$bossBarPop(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) { sirius$pop("boss_bar", graphics); }
+    private void sirius$bossBarPop(GuiGraphicsExtractor graphics/*? if <26.4 {*/, DeltaTracker deltaTracker/*?}*/, CallbackInfo ci) { sirius$pop("boss_bar", graphics); }
 
     // ---- replaced vanilla elements ----
 
     @Inject(method = "extractCrosshair", at = @At("HEAD"), cancellable = true)
-    private void sirius$customCrosshair(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+    private void sirius$customCrosshair(GuiGraphicsExtractor graphics/*? if <26.4 {*/, DeltaTracker deltaTracker/*?}*/, CallbackInfo ci) {
         if (!ClientModules.active("crosshair")) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.options.getCameraType().isFirstPerson() && mc.player != null && !mc.player.isSpectator()) {
@@ -92,7 +99,7 @@ public abstract class HudMixin {
     }
 
     @Inject(method = "extractEffects", at = @At("HEAD"), cancellable = true)
-    private void sirius$hideVanillaEffects(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+    private void sirius$hideVanillaEffects(GuiGraphicsExtractor graphics/*? if <26.4 {*/, DeltaTracker deltaTracker/*?}*/, CallbackInfo ci) {
         if (ClientModules.active("potions") && ClientModules.<PotionsModule>get("potions").hideVanilla.get()) {
             ci.cancel();
         }

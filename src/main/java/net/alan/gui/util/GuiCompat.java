@@ -2,6 +2,7 @@ package net.alan.gui.util;
 
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -80,6 +81,23 @@ public final class GuiCompat {
         g.pose().popMatrix();
     }
 
+    /** Widget visibility (a public field before 26.4, accessors since). */
+    public static void setVisible(AbstractWidget widget, boolean visible) {
+        //? if >=26.4 {
+        /*widget.setVisible(visible);
+        *///?} else {
+        widget.visible = visible;
+        //?}
+    }
+
+    public static boolean isVisible(AbstractWidget widget) {
+        //? if >=26.4 {
+        /*return widget.isVisible();
+        *///?} else {
+        return widget.visible;
+        //?}
+    }
+
     public static MouseButtonEvent mouseEvent(double mouseX, double mouseY, int button) {
         return new MouseButtonEvent(mouseX, mouseY, new MouseButtonInfo(button, 0));
     }
@@ -97,7 +115,11 @@ public final class GuiCompat {
     }
 
     public static boolean keyPressed(GuiEventListener listener, int keyCode, int scanCode, int modifiers) {
+        //? if >=26.4 {
+        /*return listener.keyPressed(new KeyEvent(keyCode, scanCode, modifiers, false));
+        *///?} else {
         return listener.keyPressed(new KeyEvent(keyCode, scanCode, modifiers));
+        //?}
     }
 
     public static boolean charTyped(GuiEventListener listener, char codePoint, int modifiers) {

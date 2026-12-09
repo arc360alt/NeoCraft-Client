@@ -57,7 +57,8 @@ public class HudEditorScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+    public void extractBackground(GuiGraphicsExtractor g/*? if <26.4 {*/, int mouseX, int mouseY, float delta/*?}*/) {
+        /*? if >=26.4 {*//*int mouseX = g.mouseX(), mouseY = g.mouseY(); float delta = g.partialTicks();*//*?}*/
         if (Minecraft.getInstance().level == null) {
             g.fill(0, 0, width, height, 0xFF0E1014);
             for (int x = 0; x < width; x += 20) g.fill(x, 0, x + 1, height, 0x0CFFFFFF);
@@ -70,7 +71,8 @@ public class HudEditorScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor g/*? if <26.4 {*/, int mx, int my, float delta/*?}*/) {
+        /*? if >=26.4 {*//*int mx = g.mouseX(), my = g.mouseY(); float delta = g.partialTicks();*//*?}*/
         boolean inWorld = Minecraft.getInstance().level != null;
         // Elements switched off in the module list can't stay selected
         selected.retainAll(editable());
@@ -113,7 +115,7 @@ public class HudEditorScreen extends Screen {
             UiKit.button(g, width / 2 - bw - 4, by, bw, 20, Component.translatable("sirius_ui.hud_editor.modules"), mx, my, true);
             UiKit.button(g, width / 2 + 4, by, bw, 20, Component.translatable("sirius_ui.hud_editor.reset"), mx, my, true);
         }
-        super.extractRenderState(g, mx, my, delta);
+        super.extractRenderState(g/*? if <26.4 {*/, mx, my, delta/*?}*/);
     }
 
     private static void outline(GuiGraphicsExtractor g, int[] b, int color) {

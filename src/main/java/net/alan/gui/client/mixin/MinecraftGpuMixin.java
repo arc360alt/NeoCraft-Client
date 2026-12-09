@@ -1,5 +1,6 @@
 package net.alan.gui.client.mixin;
 
+import net.alan.gui.util.MixinTargets;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.alan.gui.hud.ClientModules;
 import net.alan.gui.hud.module.SystemUsageModule;
@@ -15,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(Minecraft.class)
 public abstract class MinecraftGpuMixin {
     @ModifyExpressionValue(method = "renderFrame", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/components/debug/DebugScreenEntryList;isCurrentlyEnabled(Lnet/minecraft/resources/Identifier;)Z"))
+            target = MixinTargets.DEBUG_ENTRY_ENABLED))
     private boolean sirius$timeGpuForSystemUsage(boolean original) {
         if (original) return true;
         SystemUsageModule module = ClientModules.get("system_usage");

@@ -61,7 +61,7 @@ public class StringEditBoxWidget extends BaseWidget {
         int screenY = y + dim.y;
 
         editBox.setRectangle(dim.w, dim.h, screenX, screenY);
-        editBox.extractRenderState(graphics, mouseX, mouseY, delta);
+        editBox.extractRenderState(graphics/*? if <26.4 {*/, mouseX, mouseY, delta/*?}*/);
 
         if (stateKey != null && mergedCtx.sharedState() != null) {
             mergedCtx.sharedState().put(stateKey, editBox.getValue());

@@ -40,6 +40,7 @@ public class BackgroundRenderer {
                         graphics.fill(0, 0, screenWidth, screenHeight, 0x40000000);
                     }
                 }
+                case "panorama" -> CursorPanorama.extract(graphics, screenWidth, screenHeight);
                 case "image" -> {
                     String rawPath = bgConfig.getTexture();
                     String path = evalStringExpr(rawPath, screenWidth, screenHeight);

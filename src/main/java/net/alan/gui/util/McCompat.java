@@ -76,6 +76,15 @@ public final class McCompat {
         return mc.getSingleplayerServer() != null && !mc.getSingleplayerServer().isPublished();
     }
 
+    /** The GUI render state of the current frame (the getter was renamed in 26.2). */
+    public static net.minecraft.client.renderer.state.gui.GuiRenderState guiRenderState() {
+        //? if >=26.2 {
+        /*return Minecraft.getInstance().gameRenderer.gameRenderState().guiRenderState;
+        *///?} else {
+        return Minecraft.getInstance().gameRenderer.getGameRenderState().guiRenderState;
+        //?}
+    }
+
     public static void extractPanorama(GuiGraphicsExtractor graphics, int width, int height) {
         //? if >=26.2 {
         /*Minecraft.getInstance().gameRenderer.panorama().extractRenderState(graphics, width, height);

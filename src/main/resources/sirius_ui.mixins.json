@@ -33,6 +33,7 @@
     "InventoryScreenMixin",
     "InventorySearchMixin",
     "ItemsOverlayCharMixin",
+    "GuiRendererPanoramaMixin",
     "ItemsOverlayMouseMixin",
     "ItemEntityRendererMixin",
     "JoinMultiplayerScreenAccessor",

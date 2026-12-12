@@ -30,8 +30,13 @@ public final class LoadingStyle {
         logo(g, w, h / 2 - 20);
     }
 
-    /** Background image (cover-scaled) with a dark tint. */
+    /** The cursor-following panorama (or the background image while in a world) with a dark tint. */
     public static void backgroundOnly(GuiGraphicsExtractor g, int w, int h) {
+        if (net.minecraft.client.Minecraft.getInstance().level == null) {
+            net.alan.gui.render.screen.CursorPanorama.extract(g, w, h);
+            g.fill(0, 0, w, h, 0xA00E1014);
+            return;
+        }
         float texAspect = (float) BG_WIDTH / BG_HEIGHT;
         int rw, rh;
         if ((float) w / h > texAspect) { rw = w; rh = (int) (w / texAspect); }

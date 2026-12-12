@@ -1,7 +1,7 @@
 {
   "screen": {
     "panorama": {
-      "type": "game.in_level ? vanilla : image",
+      "type": "game.in_level ? vanilla : panorama",
       "texture": "sirius_ui:textures/gui/images/backgrounds/background.png"
     }
   }

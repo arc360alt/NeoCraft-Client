@@ -64,7 +64,7 @@ NeoCraft is an **optional** dependency. Compile against its jar and never requir
 ```kotlin
 // build.gradle.kts of the mod being integrated (Loom; unobfuscated, so plain compileOnly works)
 dependencies {
-    compileOnly(files("libs/neocraft_ui-0.5.0+26.3.jar"))   // pick the jar for your Minecraft version
+    compileOnly(files("libs/neocraft_ui-0.6.0+26.3.jar"))   // pick the jar for your Minecraft version
 }
 ```
 
